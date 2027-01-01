@@ -224,12 +224,18 @@ img { display: block; max-width: 100%; }
 /* ---------- Stats ---------- */
 .stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
 .stat-tile { padding: 12px 10px; }
-.stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.stat-label { display: grid; justify-items: start; gap: 4px; font-size: 0.75rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.stat-label .stat-icon { width: 20px; height: 20px; }
 .stat-value { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-top: 4px; white-space: nowrap; }
 .stat-value small { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .stat-meta { font-size: 0.8rem; color: var(--muted); }
 .stats-section { display: grid; gap: 10px; margin-bottom: 28px; }
 .stats-section h2 { font-size: 1.15rem; font-weight: 700; }
+.stats-heading { display: flex; align-items: center; gap: 8px; }
+.stats-heading .stat-icon { width: 22px; height: 22px; }
+/* Stats icons: line drawings in the accent colour; the flame is orange like on Home. */
+.stat-icon { flex: none; fill: none; stroke: var(--accent); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.stat-icon-flame { stroke: var(--alert); fill: color-mix(in srgb, var(--alert) 25%, transparent); }
 
 .chart-card { padding: 12px 12px 6px; }
 
@@ -274,8 +280,10 @@ img { display: block; max-width: 100%; }
 /* Limit marker: a grey vertical tick over the track, at this pair's alert distance. */
 .pair-bar-limit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--muted); border-radius: 1px; }
 .pair-bar-projection { font-size: 0.8rem; color: var(--muted); }
-.pair-bar-fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
-.pair-bar.is-worn .pair-bar-fill { background: var(--alert); }
+/* Bar in the pair's colour (grey without one); beyond the limit, an orange segment. */
+.pair-bar-fill { height: 100%; background: var(--pair, var(--muted)); border-radius: 0 4px 4px 0; }
+.pair-bar-track:has(.pair-bar-over) .pair-bar-fill { border-radius: 0; }
+.pair-bar-over { position: absolute; top: 0; height: 100%; background: var(--alert); border-radius: 0 4px 4px 0; }
 .pair-bar-value { font-size: 0.9rem; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- Pair colours ---------- */

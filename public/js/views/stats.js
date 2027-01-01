@@ -4,6 +4,22 @@ import { formatDate, h, icon, todayISO } from '../utils.js';
 import { isWorn, pairName } from './home.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Small line icons for the Stats headings and tiles (24×24, drawn like the app's other icons).
+const ICONS = {
+  flame: ['M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.4-4.6.3 1.6 1.1 2.6 2.1 2.6 0-3 .5-5.5.5-8Z'],
+  calendar: ['M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z', 'M4 10h16', 'M8 3v4M16 3v4'],
+  trophy: ['M8 4h8v5a4 4 0 0 1-8 0V4Z', 'M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3', 'M12 13v4M9 20h6M10 17h4'],
+  chart: ['M4 20V12M10 20V5M16 20v-6M3 20h18'],
+  target: ['M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0Z', 'M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0Z', 'M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z'],
+};
+const statIcon = (name) => {
+  const svg = icon(...ICONS[name]);
+  svg.classList.add('stat-icon', `stat-icon-${name}`);
+  return svg;
+};
+/** A section heading with its icon. */
+const heading = (name, text) => h('h2', { class: 'stats-heading' }, statIcon(name), h('span', {}, text));
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // ---------- Date helpers (all dates are "YYYY-MM-DD" strings, compared as text) ----------
@@ -56,16 +72,16 @@ export async function renderStats(root) {
 
   const today = todayISO();
   const tiles = [
-    ['This week', periodTotals(runs, weekStartISO())],
-    ['This month', periodTotals(runs, `${today.slice(0, 7)}-01`)],
-    ['This year', periodTotals(runs, `${today.slice(0, 4)}-01-01`)],
+    ['This week', 'flame', periodTotals(runs, weekStartISO())],
+    ['This month', 'calendar', periodTotals(runs, `${today.slice(0, 7)}-01`)],
+    ['This year', 'trophy', periodTotals(runs, `${today.slice(0, 4)}-01-01`)],
   ];
 
   root.append(
     h('section', { class: 'stat-tiles', 'aria-label': 'Totals' },
-      tiles.map(([label, t]) =>
+      tiles.map(([label, iconName, t]) =>
         h('div', { class: 'card stat-tile' },
-          h('p', { class: 'stat-label' }, label),
+          h('p', { class: 'stat-label' }, statIcon(iconName), label),
           h('p', { class: 'stat-value' }, formatValue(t.km), ' ', h('small', {}, getUnits())),
           h('p', { class: 'stat-meta' }, plural(t.count, 'run')),
         )),
@@ -78,14 +94,14 @@ export async function renderStats(root) {
 // ---------- Activity: "4 weeks" calendar or "12 months" chart ----------
 
 function activitySection(pairs, runs) {
-  const title = h('h2', {});
+  const title = h('h2', { class: 'stats-heading' });
   const body = h('div', {});
   const views = {
-    weeks: { label: '4 weeks', title: 'Last 4 weeks', render: () => calendarCard(pairs, runs) },
-    months: { label: '12 months', title: 'Last 12 months', render: () => monthlyCard(runs) },
+    weeks: { label: '4 weeks', title: 'Last 4 weeks', icon: 'calendar', render: () => calendarCard(pairs, runs) },
+    months: { label: '12 months', title: 'Last 12 months', icon: 'chart', render: () => monthlyCard(runs) },
   };
   const show = (key) => {
-    title.textContent = views[key].title;
+    title.replaceChildren(statIcon(views[key].icon), h('span', {}, views[key].title));
     body.replaceChildren(views[key].render());
   };
   const options = Object.entries(views).map(([key, v]) => {
@@ -330,10 +346,10 @@ function pairsSection(pairs, runs) {
   const pct = (km) => `${Math.min(100, (km / max) * 100)}%`;
 
   return h('section', { class: 'stats-section' },
-    h('h2', {}, 'Distance per pair'),
+    heading('target', 'Distance per pair'),
     h('ul', { class: 'card pair-bars' },
       rows.map(({ pair, totalKm, recentKm, worn }) =>
-        h('li', { class: `pair-bar${worn ? ' is-worn' : ''}` },
+        h('li', { class: `pair-bar${worn ? ' is-worn' : ''}`, 'data-color': pair.color },
           h('a', { href: `#/pair/${pair.id}`, class: 'pair-bar-label' },
             h('span', { class: 'pair-bar-name' }, pairName(pair)),
             worn && h('span', { class: 'pair-bar-flag' },
@@ -341,7 +357,12 @@ function pairsSection(pairs, runs) {
           ),
           h('div', { class: 'pair-bar-row' },
             h('div', { class: 'pair-bar-track' },
-              h('div', { class: 'pair-bar-fill', style: `width: ${Math.max(1, (totalKm / max) * 100)}%` }),
+              // Pair colour up to the limit, orange for the distance beyond it.
+              h('div', { class: 'pair-bar-fill', style: `width: ${Math.max(1, (Math.min(totalKm, pair.alertKm) / max) * 100)}%` }),
+              worn && totalKm > pair.alertKm && h('div', {
+                class: 'pair-bar-over',
+                style: `left: ${pct(pair.alertKm)}; width: ${((totalKm - pair.alertKm) / max) * 100}%`,
+              }),
               h('div', { class: 'pair-bar-limit', style: `left: ${pct(pair.alertKm)}`, 'aria-hidden': 'true' }),
             ),
             h('span', { class: 'pair-bar-value' }, formatDistance(totalKm)),
