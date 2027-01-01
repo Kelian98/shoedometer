@@ -96,16 +96,13 @@ export async function renderStats(root) {
 // ---------- Activity: "4 weeks" calendar or "12 months" chart ----------
 
 function activitySection(pairs, runs) {
-  const title = h('h2', { class: 'stats-heading' });
   const body = h('div', {});
   const views = {
-    weeks: { label: '4 weeks', title: 'Last 4 weeks', icon: 'calendar', render: () => calendarCard(pairs, runs) },
-    months: { label: '12 months', title: 'Last 12 months', icon: 'chart', render: () => monthlyCard(pairs, runs) },
+    weeks: { label: '4 weeks', render: () => calendarCard(pairs, runs) },
+    months: { label: '12 months', render: () => monthlyCard(pairs, runs) },
   };
-  const show = (key) => {
-    title.replaceChildren(statIcon(views[key].icon), h('span', {}, views[key].title));
-    body.replaceChildren(views[key].render());
-  };
+  // The switch already names the period, so the heading stays generic.
+  const show = (key) => body.replaceChildren(views[key].render());
   const options = Object.entries(views).map(([key, v]) => {
     const input = h('input', { type: 'radio', name: 'activity-range', value: key, checked: key === 'weeks' });
     input.addEventListener('change', () => show(key));
@@ -113,7 +110,7 @@ function activitySection(pairs, runs) {
   });
   show('weeks');
   return h('section', { class: 'stats-section' },
-    title,
+    heading('chart', 'Graph'),
     h('fieldset', { class: 'card segmented' }, h('legend', { class: 'visually-hidden' }, 'Time range'), options),
     body,
   );
@@ -256,15 +253,13 @@ function monthlyCard(pairs, runs) {
   const y = (v) => baseline - (v / yMax) * (baseline - top);
   const slot = plotW / months.length;
   const colW = Math.min(24, slot - 6);
-  const peak = months.reduce((a, b) => (b.value > a.value ? b : a));
 
   const readout = h('p', { class: 'chart-readout', 'aria-hidden': 'true' }, 'Tap a month for details');
   const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', 'aria-hidden': 'true' });
   const groups = [];
   const show = (i) => {
     const m = months[i];
-    readout.textContent = `${longName(m.date)} · ${formatDistance(m.km)} · ${plural(m.count, 'run')}`
-      + (m.parts.length > 1 ? ` (${breakdown(m)})` : m.parts.length ? ` · ${pairName(m.parts[0].pair)}` : '');
+    readout.replaceChildren(`${longName(m.date)} · ${formatDistance(m.km)} · `, h('strong', {}, plural(m.count, 'run')));
     chart.classList.add('has-active');
     groups.forEach((g, j) => g.classList.toggle('is-active', j === i));
   };
@@ -309,13 +304,13 @@ function monthlyCard(pairs, runs) {
     chart.append(group);
   });
 
-  // Selective direct label: the busiest month's value on its cap.
-  if (peak.value > 0) {
-    const i = months.indexOf(peak);
+  // Each month's total on its cap (small, so five digits fit a slot).
+  months.forEach((m, i) => {
+    if (m.value <= 0) return;
     chart.append(svg('text', {
-      x: left + i * slot + slot / 2, y: y(peak.value) - 6, class: 'chart-value', 'text-anchor': 'middle',
-    }, formatValue(peak.km)));
-  }
+      x: left + i * slot + slot / 2, y: y(m.value) - 4, class: 'chart-value', 'text-anchor': 'middle',
+    }, formatValue(m.km)));
+  });
 
   // Same numbers as a table, for screen readers.
   const table = h('table', { class: 'visually-hidden' },
