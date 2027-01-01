@@ -4,8 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#15181A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F6F4EF">
+  <script>
+    // Set the theme before the first paint (same logic as js/theme.js), to avoid a flash.
+    (function () {
+      var pref = null;
+      try { pref = localStorage.getItem('shoedometer.theme'); } catch (e) {}
+      var dark = pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#15181A' : '#F6F4EF';
+    })();
+  </script>
   <meta name="description" content="Track how far each pair of running shoes has gone.">
   <title>Shoedometer</title>
   <link rel="manifest" href="manifest.webmanifest">

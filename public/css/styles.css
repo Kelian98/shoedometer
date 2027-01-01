@@ -14,21 +14,22 @@
   --radius: 16px;
   --tab-height: 64px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light; /* native controls (date picker, selects) */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent: #6FAF98;
-    --accent-contrast: #0E1412;
-    --danger: #F2B8B5;
-    --alert-text: #F4A56E;
-    --bg: #15181A;
-    --surface: #1F2326;
-    --text: #ECEAE5;
-    --muted: #A29E96;
-    --border: #2E3337;
-    --shadow: none;
-  }
+/* Dark theme: set by js/theme.js (and the inline script in index.html) on <html data-theme>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #6FAF98;
+  --accent-contrast: #0E1412;
+  --danger: #F2B8B5;
+  --alert-text: #F4A56E;
+  --bg: #15181A;
+  --surface: #1F2326;
+  --text: #ECEAE5;
+  --muted: #A29E96;
+  --border: #2E3337;
+  --shadow: none;
 }
 
 /* ---------- Base ---------- */
@@ -203,9 +204,7 @@ img { display: block; max-width: 100%; }
 .badge[data-type="long-run"] { --type: #1F8A8A; } /* teal: endurance */
 .badge[data-type="race"]     { --type: #C2334A; } /* crimson: speed */
 .badge[data-type="other"]    { --type: #7A746B; } /* warm grey */
-@media (prefers-color-scheme: dark) {
-  .badge[data-type] { color: color-mix(in srgb, var(--type) 50%, var(--text)); }
-}
+[data-theme="dark"] .badge[data-type] { color: color-mix(in srgb, var(--type) 50%, var(--text)); }
 .pair-distance { font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.1; font-weight: 750; white-space: nowrap; }
 .pair-distance small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 
@@ -418,7 +417,7 @@ select {
 .settings-section { display: grid; gap: 10px; margin-bottom: 28px; }
 .settings-section h2 { font-size: 1.15rem; font-weight: 700; }
 
-.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; }
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 0; padding: 4px; }
 
 .segment { position: relative; }
 .segment input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }

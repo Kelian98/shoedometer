@@ -1,4 +1,5 @@
 // Entry point: a tiny hash router. The part of the URL after "#" decides which view is shown.
+import { applyTheme } from './theme.js';
 import { h, revokeUrls, takePhotoUrls } from './utils.js';
 import { renderHome } from './views/home.js';
 import { renderPairDetail } from './views/pair-detail.js';
@@ -52,6 +53,7 @@ async function router() {
   });
 }
 
+applyTheme();
 window.addEventListener('hashchange', router);
 router();
 

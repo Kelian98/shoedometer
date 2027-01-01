@@ -1,18 +1,31 @@
 import { BackupError, downloadBackup, readBackup, restoreBackup } from '../backup.js';
 import { exportAll } from '../db.js';
+import { getTheme, setTheme, THEME_NAMES } from '../theme.js';
 import { getUnits, setUnits, UNIT_NAMES } from '../units.js';
 import { h } from '../utils.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export function renderSettings(root) {
-  // ---------- Units ----------
-  const current = getUnits();
-  const unitOptions = Object.entries(UNIT_NAMES).map(([value, label]) => {
-    const input = h('input', { type: 'radio', name: 'units', value, checked: value === current });
-    input.addEventListener('change', () => setUnits(value));
+/** A row of radio buttons styled as a segmented control. Returns the option labels. */
+function segments(name, options, current, onChange) {
+  return Object.entries(options).map(([value, label]) => {
+    const input = h('input', { type: 'radio', name, value, checked: value === current });
+    input.addEventListener('change', () => onChange(value));
     return h('label', { class: 'segment' }, input, h('span', {}, label));
   });
+}
+
+/** Tick the option whose value matches (after a backup import). */
+function select(options, value) {
+  options.forEach((label) => {
+    const input = label.querySelector('input');
+    input.checked = input.value === value;
+  });
+}
+
+export function renderSettings(root) {
+  const themeOptions = segments('theme', THEME_NAMES, getTheme(), setTheme);
+  const unitOptions = segments('units', UNIT_NAMES, getUnits(), setUnits);
 
   // ---------- Backup ----------
   const status = h('p', { class: 'backup-status', role: 'status' });
@@ -56,10 +69,8 @@ export function renderSettings(root) {
         return;
       }
       await restoreBackup(backup);
-      unitOptions.forEach((label) => {
-        const input = label.querySelector('input');
-        input.checked = input.value === backup.settings.units;
-      });
+      select(unitOptions, backup.settings.units);
+      select(themeOptions, backup.settings.theme);
       showStatus(`Backup restored: ${plural(backup.pairs.length, 'pair')}, ${plural(backup.runs.length, 'run')}.`);
     } catch (error) {
       if (error instanceof BackupError) {
@@ -73,6 +84,14 @@ export function renderSettings(root) {
 
   root.append(
     h('header', { class: 'page-header' }, h('h1', {}, 'Settings')),
+
+    h('section', { class: 'settings-section' },
+      h('h2', {}, 'Appearance'),
+      h('fieldset', { class: 'card segmented' },
+        h('legend', { class: 'visually-hidden' }, 'Colour theme'),
+        themeOptions,
+      ),
+    ),
 
     h('section', { class: 'settings-section' },
       h('h2', {}, 'Units'),

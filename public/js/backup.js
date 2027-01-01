@@ -2,6 +2,7 @@
 // base64 "data URLs" (text), since JSON cannot hold binary data.
 import { exportAll, replaceAll } from './db.js';
 import { isShoeType } from './shoe-types.js';
+import { getTheme, setTheme } from './theme.js';
 import { getUnits, setUnits } from './units.js';
 import { todayISO } from './utils.js';
 
@@ -30,7 +31,7 @@ export async function downloadBackup() {
     app: APP_ID,
     version: FORMAT_VERSION,
     exportedAt: new Date().toISOString(),
-    settings: { units: getUnits() },
+    settings: { units: getUnits(), theme: getTheme() },
     pairs: await Promise.all(pairs.map(async (pair) => ({
       ...pair,
       photo: pair.photo ? await blobToDataUrl(pair.photo) : null,
@@ -112,11 +113,13 @@ export async function readBackup(file) {
   });
 
   const units = data.settings?.units === 'mi' ? 'mi' : 'km';
-  return { pairs, runs, settings: { units } };
+  const theme = ['light', 'dark'].includes(data.settings?.theme) ? data.settings.theme : 'system';
+  return { pairs, runs, settings: { units, theme } };
 }
 
 /** Replace all current data with a backup returned by readBackup(). */
 export async function restoreBackup(backup) {
   await replaceAll(backup.pairs, backup.runs);
   setUnits(backup.settings.units);
+  setTheme(backup.settings.theme);
 }
