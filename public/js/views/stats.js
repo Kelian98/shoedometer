@@ -22,12 +22,17 @@ const statIcon = (name) => {
 const heading = (name, text) => h('h2', { class: 'stats-heading' }, statIcon(name), h('span', {}, text));
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+// A table ignores the 1px width of .visually-hidden and would widen the page
+// (the Android WebView then zooms out), so it is hidden inside a block instead.
+const srOnly = (table) => h('div', { class: 'visually-hidden' }, table);
+
 // ---------- Date helpers (all dates are "YYYY-MM-DD" strings, compared as text) ----------
 
 const pad = (n) => String(n).padStart(2, '0');
 const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** Monday of the current week, as "YYYY-MM-DD". */
+
 function weekStartISO() {
   const d = new Date();
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // getDay(): 0 = Sunday
@@ -184,7 +189,7 @@ function calendarCard(pairs, runs) {
   const legend = used.length > 0 && h('ul', { class: 'cal-legend' },
     used.map((pair) => h('li', {}, h('span', { class: 'cal-key', 'data-color': pair.color ?? null }), pairName(pair))));
 
-  const table = h('table', { class: 'visually-hidden' },
+  const table = h('table', {},
     h('caption', {}, `Runs per day (${getUnits()}), last 4 weeks`),
     h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Day'), h('th', { scope: 'col' }, 'Shoes and distance'))),
     h('tbody', {}, days.filter((d) => d.parts.length).map((d) => h('tr', {},
@@ -200,7 +205,7 @@ function calendarCard(pairs, runs) {
       cells,
     ),
     legend,
-    table,
+    srOnly(table),
   );
 }
 
@@ -313,7 +318,7 @@ function monthlyCard(pairs, runs) {
   });
 
   // Same numbers as a table, for screen readers.
-  const table = h('table', { class: 'visually-hidden' },
+  const table = h('table', {},
     h('caption', {}, `Distance per month (${units}), last 12 months`),
     h('thead', {}, h('tr', {},
       h('th', { scope: 'col' }, 'Month'), h('th', { scope: 'col' }, `Distance (${units})`),
@@ -331,7 +336,7 @@ function monthlyCard(pairs, runs) {
   const legend = used.length > 0 && h('ul', { class: 'cal-legend' },
     used.map((pair) => h('li', {}, h('span', { class: 'cal-key', 'data-color': pair.color ?? null }), pairName(pair))));
 
-  return h('div', { class: 'card chart-card' }, readout, chart, legend, table);
+  return h('div', { class: 'card chart-card' }, readout, chart, legend, srOnly(table));
 }
 
 // ---------- Distance per pair: horizontal bars with limit marker and projection ----------
