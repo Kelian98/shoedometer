@@ -54,3 +54,10 @@ async function router() {
 
 window.addEventListener('hashchange', router);
 router();
+
+// Offline support: register the service worker (ignored by browsers that lack it).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => console.error('Service worker', error));
+  });
+}

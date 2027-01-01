@@ -31,6 +31,8 @@ Référence : `docs/PRD.md`. Avancement : `docs/AVANCEMENT.md`.
 4. Avant d'ouvrir une PR : tester dans le navigateur (mobile et desktop), aucune erreur
    dans la console.
 5. Aucun secret dans le code ni dans la conversation (`.env` est ignoré par Git).
+6. Tout nouveau fichier de `public/` doit être ajouté à la liste `ASSETS` de `public/sw.js`
+   (sinon il manquera hors ligne).
 
 ## Conventions
 

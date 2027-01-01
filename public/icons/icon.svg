@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background: also safe for maskable icons (content stays in the central 80%). -->
+  <rect width="512" height="512" fill="#2F5D50"/>
+  <!-- Odometer arc -->
+  <path d="M136 250 A120 120 0 0 1 376 250" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="22" stroke-linecap="round"/>
+  <path d="M136 250 A120 120 0 0 1 330 156" fill="none" stroke="#E8772E" stroke-width="22" stroke-linecap="round"/>
+  <!-- Running shoe -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 330c0-14 7-23 21-27l55-14 29-54c4-7 12-10 19-6l11 6c6 4 8 11 6 17l-5 11 40 19c19 10 40 14 61 16 2 0 4 2 4 5v29H132v-2Z"/>
+    <path d="M132 360h248"/>
+    <path d="M210 289l18 12M230 270l18 12"/>
+  </g>
+</svg>
