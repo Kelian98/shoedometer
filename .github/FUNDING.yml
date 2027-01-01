@@ -1,4 +1,3 @@
-# GitHub "Sponsor" button. Uncomment and fill in once the accounts exist
-# (keep in sync with public/js/project.js).
-# liberapay: LIBERAPAY_USERNAME
-# custom: ["https://paypal.me/PAYPAL_ME"]
+# GitHub "Sponsor" button (keep in sync with public/js/project.js).
+liberapay: Kelian6798
+custom: ["https://paypal.me/KelianSommer"]

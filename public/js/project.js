@@ -4,8 +4,8 @@
 export const SOURCE_URL = 'https://github.com/Kelian98/shoedometer';
 export const LICENSE_NAME = 'GPL-3.0-or-later';
 
-const LIBERAPAY_USERNAME = 'LIBERAPAY_USERNAME'; // TODO: Kélian's Liberapay username
-const PAYPAL_ME = 'PAYPAL_ME'; // TODO: Kélian's paypal.me name
+const LIBERAPAY_USERNAME = 'Kelian6798';
+const PAYPAL_ME = 'KelianSommer';
 
 const isSet = (value) => !/^[A-Z_]+$/.test(value);
 

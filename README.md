@@ -57,8 +57,9 @@ the product requirements in `PRD.md`, progress in `AVANCEMENT.md`.
 
 ## Support
 
-Shoedometer is free and will stay free. If it helps you, you can support its development:
-donation links (Liberapay and PayPal) are coming soon. Bug reports and ideas are welcome in the
+Shoedometer is free and will stay free. If it helps you, you can support its development with a
+donation on [Liberapay](https://liberapay.com/Kelian6798/donate) or
+[PayPal](https://paypal.me/KelianSommer). Bug reports and ideas are welcome in the
 [issues](https://github.com/Kelian98/shoedometer/issues).
 
 ## License
