@@ -1,3 +1,21 @@
+/* ---------- Fonts ---------- */
+/* Archivo Expanded (SIL Open Font License, see fonts/OFL.txt), shipped with the app:
+   no request to any font service, and it works offline. Used for titles and big numbers only. */
+@font-face {
+  font-family: "Archivo Expanded";
+  src: url("../fonts/ArchivoExpanded-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo Expanded";
+  src: url("../fonts/ArchivoExpanded-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Theme ---------- */
 :root {
   --accent: #2F5D50;
@@ -14,6 +32,7 @@
   --radius: 16px;
   --tab-height: 64px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Archivo Expanded", var(--font);
   color-scheme: light; /* native controls (date picker, selects) */
 }
 
@@ -74,7 +93,7 @@ img { display: block; max-width: 100%; }
   margin: 8px 0 20px;
 }
 
-.page-header h1 { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.02em; }
+.page-header h1 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
 
 /* Home: app name with its logo, then a short summary. */
 .brand { display: flex; align-items: center; gap: 10px; }
@@ -218,19 +237,21 @@ img { display: block; max-width: 100%; }
 .badge[data-type="race"]     { --type: #C2334A; } /* crimson: speed */
 .badge[data-type="other"]    { --type: #7A746B; } /* warm grey */
 [data-theme="dark"] .badge[data-type] { color: color-mix(in srgb, var(--type) 50%, var(--text)); }
-.pair-distance { font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.1; font-weight: 750; white-space: nowrap; }
-.pair-distance small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.pair-distance { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: -0.01em; line-height: 1.1; font-weight: 800; white-space: nowrap; }
+.pair-distance small { font-family: var(--font); font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 
 /* ---------- Stats ---------- */
 .stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
 .stat-tile { padding: 12px 10px; }
 .stat-label { display: grid; justify-items: start; gap: 4px; font-size: 0.75rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .stat-label .stat-icon { width: 20px; height: 20px; }
-.stat-value { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-top: 4px; white-space: nowrap; }
-.stat-value small { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.stat-value { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin-top: 4px; white-space: nowrap; }
+.stat-value small { font-family: var(--font); font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.stat-value.is-long { font-size: 1rem; }
+.stat-value.is-long small { display: block; }
 .stat-meta { font-size: 0.8rem; color: var(--muted); }
 .stats-section { display: grid; gap: 10px; margin-bottom: 28px; }
-.stats-section h2 { font-size: 1.15rem; font-weight: 700; }
+.stats-section h2 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
 .stats-heading { display: flex; align-items: center; gap: 8px; }
 .stats-heading .stat-icon { width: 22px; height: 22px; }
 /* Stats icons: line drawings in the accent colour; the flame is orange like on Home. */
@@ -262,7 +283,7 @@ img { display: block; max-width: 100%; }
 .chart-grid { stroke: var(--border); stroke-width: 1; }
 .chart-baseline { stroke: var(--muted); stroke-width: 1; opacity: 0.5; }
 .chart-tick, .chart-label { fill: var(--muted); font-size: 10px; font-family: var(--font); }
-.chart-value { fill: var(--text); font-size: 11px; font-weight: 650; font-family: var(--font); }
+.chart-value { fill: var(--text); font-size: 11px; font-weight: 800; font-family: var(--font-display); }
 .chart-bar { fill: var(--accent); opacity: 0.55; }
 .chart-col.is-current .chart-bar, .chart-col.is-active .chart-bar { opacity: 1; }
 .chart-col.is-current .chart-label { fill: var(--text); font-weight: 700; }
@@ -566,7 +587,7 @@ select {
 
 /* ---------- Settings sections ---------- */
 .settings-section { display: grid; gap: 10px; margin-bottom: 28px; }
-.settings-section h2 { font-size: 1.15rem; font-weight: 700; }
+.settings-section h2 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
 
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 0; padding: 4px; }
 

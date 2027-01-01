@@ -82,7 +82,9 @@ export async function renderStats(root) {
       tiles.map(([label, iconName, t]) =>
         h('div', { class: 'card stat-tile' },
           h('p', { class: 'stat-label' }, statIcon(iconName), label),
-          h('p', { class: 'stat-value' }, formatValue(t.km), ' ', h('small', {}, getUnits())),
+          // 4-digit totals ("1,234.5") get a smaller size, with the unit on its own line.
+          h('p', { class: `stat-value${formatValue(t.km).length >= 6 ? ' is-long' : ''}` },
+            formatValue(t.km), ' ', h('small', {}, getUnits())),
           h('p', { class: 'stat-meta' }, plural(t.count, 'run')),
         )),
     ),
