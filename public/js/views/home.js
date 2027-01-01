@@ -66,7 +66,7 @@ export function wearSummary(pair, totalKm) {
 
 /** A pair's card on Home: photo, name and wear summary; opens the pair's page. */
 function pairCard(pair, totalKm) {
-  return h('a', { class: `pair-card${isWorn(pair, totalKm) ? ' is-worn' : ''}`, href: `#/pair/${pair.id}` },
+  return h('a', { class: `pair-card${isWorn(pair, totalKm) ? ' is-worn' : ''}`, href: `#/pair/${pair.id}`, 'data-color': pair.color },
     h('div', { class: 'pair-card-head' },
       thumbnail(pair),
       h('div', { class: 'pair-info' },

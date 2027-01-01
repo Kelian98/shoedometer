@@ -72,7 +72,7 @@ export async function renderPairDetail(root, id) {
     photoBox,
     h('div', { class: 'detail-photo-actions' }, photoLabel, photoInput),
     photoError,
-    h('section', { class: `pair-card detail-summary${isWorn(pair, totalKm) ? ' is-worn' : ''}` },
+    h('section', { class: `pair-card detail-summary${isWorn(pair, totalKm) ? ' is-worn' : ''}`, 'data-color': pair.color },
       h('div', {},
         h('h1', { class: 'detail-title' }, pairName(pair)),
         pairMeta(pair, `Since ${formatDate(pair.purchaseDate)}`),

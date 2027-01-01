@@ -1,6 +1,7 @@
 import { deletePair, getPair, savePair } from '../db.js';
 import { resizeImage } from '../image.js';
 import { fromKm, getUnits, roundTo, toKm } from '../units.js';
+import { isPairColor, PAIR_COLORS } from '../pair-colors.js';
 import { SHOE_TYPES, isShoeType } from '../shoe-types.js';
 import { h, todayISO } from '../utils.js';
 import { pairName, thumbnail } from './home.js';
@@ -147,6 +148,19 @@ export async function renderPairForm(root, id) {
 
   // ---------- Submit & delete ----------
   const formError = h('p', { class: 'form-error', role: 'alert' });
+  // Colour: a row of round swatches (radio buttons), "none" first.
+  const swatch = (value, label) => h('label', { class: 'swatch', 'data-color': value || null, title: label },
+    h('input', { type: 'radio', name: 'color', value, checked: (existing?.color ?? '') === value }),
+    h('span', { class: 'visually-hidden' }, label),
+  );
+  const colorField = h('fieldset', { class: 'field swatches' },
+    h('legend', {}, 'Colour (optional)'),
+    h('div', { class: 'swatch-row' },
+      swatch('', 'No colour'),
+      Object.entries(PAIR_COLORS).map(([value, label]) => swatch(value, label)),
+    ),
+  );
+
   const saveBtn = h('button', { type: 'submit', class: 'btn btn-primary btn-block' },
     existing ? 'Save changes' : 'Add pair');
 
@@ -154,6 +168,7 @@ export async function renderPairForm(root, id) {
     brand.el,
     model.el,
     type.el,
+    colorField,
     photoField,
     purchaseDate.el,
     h('div', { class: 'row' }, initialKm.el, alertKm.el),
@@ -174,6 +189,7 @@ export async function renderPairForm(root, id) {
       brand: brand.input.value.trim(),
       model: model.input.value.trim(),
       type: isShoeType(type.input.value) ? type.input.value : null,
+      color: isPairColor(form.elements.color.value) ? form.elements.color.value : null,
       photo,
       purchaseDate: purchaseDate.input.value,
       // Unchanged fields keep their stored value, so km → mi → km rounding never drifts.

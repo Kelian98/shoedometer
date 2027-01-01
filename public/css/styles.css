@@ -29,7 +29,7 @@
   --text: #ECEAE5;
   --muted: #A29E96;
   --border: #2E3337;
-  --shadow: none;
+  --shadow: 0 0 0 transparent; /* not "none": it must stay valid inside a shadow list */
 }
 
 /* ---------- Base ---------- */
@@ -245,6 +245,40 @@ img { display: block; max-width: 100%; }
 .pair-bar-fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
 .pair-bar.is-worn .pair-bar-fill { background: var(--alert); }
 .pair-bar-value { font-size: 0.9rem; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Pair colours ---------- */
+/* Values checked with a colour-blindness validator; dark steps are tuned for the dark surface. */
+[data-color="aqua"]   { --pair: #00B894; }
+[data-color="blue"]   { --pair: #257DE0; }
+[data-color="pink"]   { --pair: #EE7FAC; }
+[data-color="green"]  { --pair: #008A17; }
+[data-color="violet"] { --pair: #6A4CE2; }
+[data-color="red"]    { --pair: #EC4647; }
+[data-theme="dark"] [data-color="aqua"]   { --pair: #00A888; }
+[data-theme="dark"] [data-color="blue"]   { --pair: #338CED; }
+[data-theme="dark"] [data-color="pink"]   { --pair: #E24D8B; }
+[data-theme="dark"] [data-color="green"]  { --pair: #0AAC23; }
+[data-theme="dark"] [data-color="violet"] { --pair: #9887EF; }
+[data-theme="dark"] [data-color="red"]    { --pair: #EB6263; }
+
+/* A 6px stripe on the card's left edge (an inset shadow follows the rounded corners). */
+.pair-card[data-color] { box-shadow: inset 6px 0 0 var(--pair), var(--shadow); padding-left: 20px; }
+
+.swatches { border: 0; padding: 0; margin: 0; }
+.swatches legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.swatch { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.swatch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.swatch::before {
+  content: ""; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--pair, transparent); border: 1px solid var(--border);
+}
+/* "No colour": an empty circle crossed by a diagonal line. */
+.swatch:not([data-color])::before {
+  background: linear-gradient(135deg, transparent 46%, var(--muted) 46% 54%, transparent 54%);
+}
+.swatch:has(input:checked)::before { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.swatch:has(input:focus-visible)::before { outline: 2px solid var(--accent); outline-offset: 5px; }
 
 /* ---------- Empty state ---------- */
 .empty {
