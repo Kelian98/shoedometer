@@ -63,6 +63,34 @@ export function savePair(pair) {
   return transaction('pairs', 'readwrite', ({ pairs }) => pairs.put(pair));
 }
 
+// ---------- Runs ----------
+
+export function addRun(run) {
+  return transaction('runs', 'readwrite', ({ runs }) => runs.add(run));
+}
+
+function getAllRuns() {
+  return transaction('runs', 'readonly', ({ runs }) => runs.getAll());
+}
+
+/** Total run distance per pair: { [pairId]: km }. */
+export async function getRunTotals() {
+  const totals = {};
+  for (const run of await getAllRuns()) {
+    totals[run.pairId] = (totals[run.pairId] ?? 0) + run.km;
+  }
+  return totals;
+}
+
+/** Id of the pair used for the most recently logged run, or null. */
+export async function getLastUsedPairId() {
+  let last = null;
+  for (const run of await getAllRuns()) {
+    if (!last || run.createdAt > last.createdAt) last = run;
+  }
+  return last?.pairId ?? null;
+}
+
 /** Delete a pair and all of its runs, together. */
 export function deletePair(id) {
   return transaction(['pairs', 'runs'], 'readwrite', ({ pairs, runs }) => {

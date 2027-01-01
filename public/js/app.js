@@ -2,12 +2,14 @@
 import { h, revokeUrls, takePhotoUrls } from './utils.js';
 import { renderHome } from './views/home.js';
 import { renderPairForm } from './views/pair-form.js';
+import { renderRunForm } from './views/run-form.js';
 import { renderSettings } from './views/settings.js';
 
 const routes = [
   { pattern: /^#\/home$/, tab: 'home', render: (root) => renderHome(root) },
   { pattern: /^#\/pair\/new$/, tab: 'home', render: (root) => renderPairForm(root, null) },
   { pattern: /^#\/pair\/([\w-]+)\/edit$/, tab: 'home', render: (root, [, id]) => renderPairForm(root, id) },
+  { pattern: /^#\/run\/new$/, tab: 'home', render: (root) => renderRunForm(root) },
   { pattern: /^#\/settings$/, tab: 'settings', render: (root) => renderSettings(root) },
 ];
 
