@@ -88,17 +88,9 @@ export async function getRunsForPair(pairId) {
   return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 }
 
-function getAllRuns() {
+/** Every run, in no particular order. */
+export function getAllRuns() {
   return transaction('runs', 'readonly', ({ runs }) => runs.getAll());
-}
-
-/** Total run distance per pair: { [pairId]: km }. */
-export async function getRunTotals() {
-  const totals = {};
-  for (const run of await getAllRuns()) {
-    totals[run.pairId] = (totals[run.pairId] ?? 0) + run.km;
-  }
-  return totals;
 }
 
 /** Id of the pair used for the most recently logged run, or null. */

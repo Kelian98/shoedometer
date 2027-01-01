@@ -1,7 +1,7 @@
-import { getPairs, getRunTotals } from '../db.js';
+import { getAllRuns, getPairs } from '../db.js';
 import { pairMeta } from '../shoe-types.js';
 import { formatDistance, formatValue, getUnits } from '../units.js';
-import { formatDate, h, icon, photoUrl, shoeIcon } from '../utils.js';
+import { formatDate, h, icon, photoUrl, shoeIcon, todayISO } from '../utils.js';
 
 export function pairName(pair) {
   return `${pair.brand} ${pair.model}`;
@@ -14,10 +14,14 @@ export function thumbnail(pair, className = 'thumb') {
 }
 
 export async function renderHome(root) {
-  const [pairs, totals] = await Promise.all([getPairs(), getRunTotals()]);
+  const [pairs, runs] = await Promise.all([getPairs(), getAllRuns()]);
+  const totals = {};
+  for (const run of runs) totals[run.pairId] = (totals[run.pairId] ?? 0) + run.km;
 
   root.append(
-    h('header', { class: 'page-header' }, h('h1', {}, 'My shoes')),
+    h('header', { class: 'page-header brand-header' },
+      h('h1', { class: 'brand' }, h('img', { class: 'brand-logo', src: 'icons/icon.svg', alt: '' }), 'Shoedometer'),
+    ),
     ...addButton(pairs.length > 0),
   );
 
@@ -34,9 +38,44 @@ export async function renderHome(root) {
   }
 
   root.append(
+    summary(pairs, runs, totals),
     h('ul', { class: 'pair-list' },
       pairs.map((pair) => h('li', {}, pairCard(pair, pair.initialKm + (totals[pair.id] ?? 0)))),
     ),
+  );
+}
+
+/** Monday of the current week, as "YYYY-MM-DD". */
+function weekStartISO() {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** "4 shoes · 128.5 km this month", an encouraging line, and a note when pairs need replacing. */
+function summary(pairs, runs, totals) {
+  const today = todayISO();
+  const monthKm = runs.filter((r) => r.date >= `${today.slice(0, 7)}-01` && r.date <= today)
+    .reduce((s, r) => s + r.km, 0);
+  const ranThisWeek = runs.some((r) => r.date >= weekStartISO() && r.date <= today);
+  const worn = pairs.filter((p) => isWorn(p, p.initialKm + (totals[p.id] ?? 0))).length;
+
+  let cheer;
+  if (monthKm === 0) cheer = 'New month, fresh legs. Let’s go!';
+  else if (ranThisWeek) cheer = 'Keep it up!';
+  else cheer = 'Nice month so far. Time for the next run!';
+
+  return h('section', { class: 'summary', 'aria-label': 'Summary' },
+    h('p', { class: 'summary-main' },
+      `${pairs.length} ${pairs.length === 1 ? 'shoe' : 'shoes'} · `,
+      h('strong', {}, formatDistance(monthKm)), ' this month'),
+    h('p', { class: 'summary-cheer' },
+      ranThisWeek && monthKm > 0 && icon('M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.4-4.6.3 1.6 1.1 2.6 2.1 2.6 0-3 .5-5.5.5-8Z'),
+      cheer),
+    worn > 0 && h('p', { class: 'summary-worn' },
+      icon('M12 4 2.5 20h19L12 4Z', 'M12 10v4.5M12 17.2v.1'),
+      worn === 1 ? '1 pair is ready to retire.' : `${worn} pairs are ready to retire.`),
   );
 }
 
