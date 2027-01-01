@@ -1,5 +1,6 @@
 // Backup file: a JSON document with every pair, run and setting. Photos are embedded as
 // base64 "data URLs" (text), since JSON cannot hold binary data.
+import { isAndroidApp, saveFile } from './android.js';
 import { exportAll, replaceAll } from './db.js';
 import { isPairColor } from './pair-colors.js';
 import { isShoeType } from './shoe-types.js';
@@ -25,7 +26,10 @@ const dataUrlToBlob = async (dataUrl) => (await fetch(dataUrl)).blob();
 
 // ---------- Export ----------
 
-/** Build the backup and make the browser download it. Resolves to the counts exported. */
+/**
+ * Build the backup and let the user save it (browser download, or Android's "Save as" in the app).
+ * Resolves to the counts exported, or null if the user cancelled.
+ */
 export async function downloadBackup() {
   const { pairs, runs } = await exportAll();
   const backup = {
@@ -40,17 +44,22 @@ export async function downloadBackup() {
     runs,
   };
 
-  const file = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const name = `shoedometer-backup-${todayISO()}.json`;
+  const text = JSON.stringify(backup, null, 2);
+  const counts = { pairs: pairs.length, runs: runs.length };
+  if (isAndroidApp) return (await saveFile(name, 'application/json', text)) ? counts : null;
+
+  const file = new Blob([text], { type: 'application/json' });
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `shoedometer-backup-${todayISO()}.json`;
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 
-  return { pairs: pairs.length, runs: runs.length };
+  return counts;
 }
 
 // ---------- Import ----------

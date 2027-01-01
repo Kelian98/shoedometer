@@ -643,3 +643,13 @@ select {
 .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .tab[aria-current="page"] { color: var(--accent); }
+
+/* ---------- Older WebViews without color-mix() (Chrome < 111) ----------
+   Android phones without Google services may keep an old WebView: plain colours instead of
+   tints, so the layout stays readable. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .progress { background: var(--border); }
+  .tab-bar { background: var(--bg); }
+  .badge[data-type] { border-color: var(--type); color: var(--text); }
+  .cal-day.has-run { background: var(--pair, var(--muted)); color: #FFFFFF; }
+}

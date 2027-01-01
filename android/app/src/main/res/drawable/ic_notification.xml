@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: the shoe from the app icon, white on transparent (Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="280"
+    android:viewportHeight="280">
+    <group android:translateX="-116" android:translateY="-130">
+        <path
+            android:pathData="M132,330c0,-14 7,-23 21,-27l55,-14 29,-54c4,-7 12,-10 19,-6l11,6c6,4 8,11 6,17l-5,11 40,19c19,10 40,14 61,16 2,0 4,2 4,5v29H132v-2Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="18"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M132,364h248"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="18"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
