@@ -32,9 +32,33 @@ no server, no subscription, no ads, no tracking.
 
 ## Install
 
-- **Android**: coming soon on [F-Droid](https://f-droid.org).
+- **Android**: download the APK from GitHub (see [Download](#download) below). Coming later on
+  [F-Droid](https://f-droid.org).
 - **Web**: open [shoedometer.netlify.app](https://shoedometer.netlify.app) and add it to your home
   screen.
+
+## Download
+
+The Android app (8.0 or later) is attached to every release on GitHub.
+
+1. On your phone, open the [latest release](https://github.com/Kelian98/shoedometer/releases/latest)
+   and tap **Shoedometer-x.y.z.apk** under *Assets*.
+2. Open the downloaded file. The first time, Android asks you to allow your browser (or file
+   manager) to install apps: allow it, then go back and tap **Install**.
+3. To update, download the APK of the new release and install it over the old one: your shoes and
+   runs are kept.
+
+Each release lists the APK's SHA-256 and the fingerprint of its signing certificate. To check a
+download on a computer with the Android SDK build-tools:
+
+```bash
+sha256sum Shoedometer-x.y.z.apk
+apksigner verify --print-certs Shoedometer-x.y.z.apk
+```
+
+The first command must print the SHA-256 given in the release, and the second the same
+certificate SHA-256 digest. Every version is signed with the same key, so Android only accepts
+updates that really come from this project.
 
 ## Privacy
 
@@ -65,6 +89,10 @@ cd android
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Releases are built from a tag and signed with `android/release.sh` (for example
+`android/release.sh v2.0.0`), in a clean copy of the repository, the same way F-Droid builds the
+app.
 
 ## Support
 
