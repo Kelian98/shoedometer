@@ -40,6 +40,7 @@ Référence : `docs/PRD.md`. Avancement : `docs/AVANCEMENT.md`.
 - Dates stockées au format ISO `YYYY-MM-DD` ; affichées selon la langue du navigateur.
 - Identifiants générés avec `crypto.randomUUID()`.
 - Thème clair/sombre via `prefers-color-scheme`, couleurs en variables CSS :
-  accent `#2F5D50`, fond clair `#F6F4EF`, fond sombre `#15181A`, alerte `#E8772E`.
+  accent `#2F5D50` (`#6FAF98` en thème sombre, pour le contraste), fond clair `#F6F4EF`,
+  fond sombre `#15181A`, alerte `#E8772E`.
 - Mobile d'abord ; cibles tactiles d'au moins 44 px.
 - Accessibilité de base : libellés sur les champs, contraste suffisant, `alt` sur les images.

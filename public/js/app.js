@@ -1,0 +1,51 @@
+// Entry point: a tiny hash router. The part of the URL after "#" decides which view is shown.
+import { h, revokeUrls, takePhotoUrls } from './utils.js';
+import { renderHome } from './views/home.js';
+import { renderPairForm } from './views/pair-form.js';
+import { renderSettings } from './views/settings.js';
+
+const routes = [
+  { pattern: /^#\/home$/, tab: 'home', render: (root) => renderHome(root) },
+  { pattern: /^#\/pair\/new$/, tab: 'home', render: (root) => renderPairForm(root, null) },
+  { pattern: /^#\/pair\/([\w-]+)\/edit$/, tab: 'home', render: (root, [, id]) => renderPairForm(root, id) },
+  { pattern: /^#\/settings$/, tab: 'settings', render: (root) => renderSettings(root) },
+];
+
+const view = document.getElementById('view');
+let navigationId = 0;
+
+async function router() {
+  const hash = location.hash || '#/home';
+  const route = routes.find((r) => r.pattern.test(hash));
+  if (!route) {
+    location.replace('#/home');
+    return;
+  }
+
+  // Ignore the result of a slower, older navigation if the user has already moved on.
+  const current = ++navigationId;
+  const staleUrls = takePhotoUrls(); // photos shown by the view we are leaving
+  const fragment = document.createDocumentFragment();
+
+  try {
+    await route.render(fragment, hash.match(route.pattern));
+  } catch (error) {
+    console.error(error);
+    fragment.replaceChildren(
+      h('p', { class: 'notice' }, 'Something went wrong. Please reload the page.'),
+    );
+  }
+  if (current !== navigationId) return;
+
+  view.replaceChildren(fragment);
+  revokeUrls(staleUrls);
+  window.scrollTo(0, 0);
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    if (tab.dataset.tab === route.tab) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
+}
+
+window.addEventListener('hashchange', router);
+router();
