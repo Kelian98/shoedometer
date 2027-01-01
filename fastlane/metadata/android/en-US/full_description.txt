@@ -1,0 +1,17 @@
+<p>Shoedometer keeps count of the kilometres (or miles) on each pair of running shoes, and tells you when a pair is worn out and ready to retire.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li>Add your pairs with a photo, a type (road, trail, race…), a colour and a mileage limit</li>
+<li>Log a run in a few taps; the distance is added to the pair</li>
+<li>Progress bar and alert when a pair reaches its limit, with an optional notification</li>
+<li>Stats: this week, month and year, a 4-week calendar coloured by pair, 12 months of distance stacked by pair</li>
+<li>Distance per pair, overall or over the last 4 weeks, with the date each pair should reach its limit</li>
+<li>Kilometres or miles, light and dark themes</li>
+<li>Backup to a JSON file and restore it on any phone</li>
+</ul>
+
+<p><b>Private by design</b></p>
+<p>Your data stays on your phone. The app has no Internet permission: no account, no ads, no tracking, no analytics.</p>
+
+<p>Shoedometer is free software under the GPL-3.0-or-later licence. If it helps you, you can support it on Liberapay or PayPal.</p>

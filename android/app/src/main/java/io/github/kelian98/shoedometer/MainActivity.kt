@@ -13,6 +13,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -32,6 +33,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
@@ -40,6 +42,7 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var root: FrameLayout
 
     // Requests that wait for the user, answered later to the page.
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -82,7 +85,7 @@ class MainActivity : ComponentActivity() {
 
         webView = WebView(this)
         // The page stays clear of the status and navigation bars (edge-to-edge since Android 15).
-        val root = FrameLayout(this).apply { addView(webView) }
+        root = FrameLayout(this).apply { addView(webView) }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -233,6 +236,18 @@ class MainActivity : ComponentActivity() {
                     getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_ASKED, true).apply()
                     pendingPermissionId = id
                     notificationPermissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
+
+        /** The page's theme, which may differ from the phone's: paint the system bars to match. */
+        @JavascriptInterface
+        fun setSystemBars(dark: Boolean) {
+            runOnUiThread {
+                root.setBackgroundColor(Color.parseColor(if (dark) "#15181A" else "#F6F4EF"))
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
                 }
             }
         }

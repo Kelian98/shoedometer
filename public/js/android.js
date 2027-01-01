@@ -26,5 +26,8 @@ export const notificationPermission = () => bridge.notificationPermission();
 /** Asks Android for the notification permission. Resolves to the new permission. */
 export const requestNotificationPermission = () => call('requestNotificationPermission');
 
+/** Colours the phone's status and navigation bars like the page. Does nothing in a browser. */
+export const setSystemBars = (dark) => bridge?.setSystemBars(dark);
+
 /** Shows a system notification; tapping it opens `hash` in the app. */
 export const showNotification = (tag, title, body, hash) => bridge.showNotification(tag, title, body, hash);

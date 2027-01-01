@@ -2,6 +2,8 @@
 // The effective theme is written on <html data-theme="…">; the CSS only reads that attribute.
 // index.html runs the same logic inline in <head> first, so the page never flashes the wrong theme.
 
+import { setSystemBars } from './android.js';
+
 const STORAGE_KEY = 'shoedometer.theme';
 const BAR_COLOURS = { light: '#F6F4EF', dark: '#15181A' }; // phone status bar, matches --bg
 
@@ -25,6 +27,7 @@ export function applyTheme() {
   const effective = preference === 'system' ? (systemDark.matches ? 'dark' : 'light') : preference;
   document.documentElement.dataset.theme = effective;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOURS[effective]);
+  setSystemBars(effective === 'dark'); // Android app only: status and navigation bars follow the theme
 }
 
 export function setTheme(preference) {
