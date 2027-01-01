@@ -4,3 +4,5 @@ node_modules/
 .netlify/
 .DS_Store
 .claude/
+# Private project notes: kept locally, never published.
+docs/*.md

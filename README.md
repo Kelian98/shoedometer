@@ -52,8 +52,7 @@ cd shoedometer
 python3 -m http.server 8000 --directory public
 ```
 
-Then open <http://localhost:8000>. Project documents (in French) are in [`docs/`](docs/):
-the product requirements in `PRD.md`, progress in `AVANCEMENT.md`.
+Then open <http://localhost:8000>.
 
 ## Support
 
