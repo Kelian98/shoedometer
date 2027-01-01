@@ -284,8 +284,9 @@ img { display: block; max-width: 100%; }
 .chart-baseline { stroke: var(--muted); stroke-width: 1; opacity: 0.5; }
 .chart-tick, .chart-label { fill: var(--muted); font-size: 10px; font-family: var(--font); }
 .chart-value { fill: var(--text); font-size: 11px; font-weight: 800; font-family: var(--font-display); }
-.chart-bar { fill: var(--accent); opacity: 0.55; }
-.chart-col.is-current .chart-bar, .chart-col.is-active .chart-bar { opacity: 1; }
+/* Stacked segments in each pair's colour (grey without one). Once a month is tapped, the others fade. */
+.chart-seg { fill: var(--pair, var(--muted)); transition: opacity 0.15s; }
+.chart.has-active .chart-col:not(.is-active) .chart-seg { opacity: 0.35; }
 .chart-col.is-current .chart-label { fill: var(--text); font-weight: 700; }
 .chart-hit { fill: transparent; cursor: pointer; }
 

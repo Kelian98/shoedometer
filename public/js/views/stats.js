@@ -100,7 +100,7 @@ function activitySection(pairs, runs) {
   const body = h('div', {});
   const views = {
     weeks: { label: '4 weeks', title: 'Last 4 weeks', icon: 'calendar', render: () => calendarCard(pairs, runs) },
-    months: { label: '12 months', title: 'Last 12 months', icon: 'chart', render: () => monthlyCard(runs) },
+    months: { label: '12 months', title: 'Last 12 months', icon: 'chart', render: () => monthlyCard(pairs, runs) },
   };
   const show = (key) => {
     title.replaceChildren(statIcon(views[key].icon), h('span', {}, views[key].title));
@@ -231,14 +231,21 @@ function columnPath(x, y, w, baseline) {
   return `M${x} ${baseline}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${baseline}Z`;
 }
 
-function monthlyCard(runs) {
+const SEGMENT_GAP = 2; // surface-coloured gap between stacked segments (SVG units)
+
+function monthlyCard(pairs, runs) {
   const units = getUnits();
   // km is kept in km (formatValue converts); `value` is in the display unit, for the axis.
+  // Each month is split by pair, always stacked in the same pair order (colour follows the pair).
   const months = last12Months().map((m) => {
     const inMonth = runs.filter((r) => r.date.startsWith(m.key));
     const km = inMonth.reduce((s, r) => s + r.km, 0);
-    return { ...m, km, value: fromKm(km), count: inMonth.length };
+    const parts = pairs
+      .map((pair) => ({ pair, km: inMonth.filter((r) => r.pairId === pair.id).reduce((s, r) => s + r.km, 0) }))
+      .filter((p) => p.km > 0);
+    return { ...m, km, value: fromKm(km), count: inMonth.length, parts };
   });
+  const breakdown = (m) => m.parts.map((p) => `${pairName(p.pair)} ${formatDistance(p.km)}`).join(', ');
   const longName = (d) => d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
   // Geometry in SVG user units; the SVG scales to the card width.
@@ -256,7 +263,9 @@ function monthlyCard(runs) {
   const groups = [];
   const show = (i) => {
     const m = months[i];
-    readout.textContent = `${longName(m.date)} · ${formatDistance(m.km)} · ${plural(m.count, 'run')}`;
+    readout.textContent = `${longName(m.date)} · ${formatDistance(m.km)} · ${plural(m.count, 'run')}`
+      + (m.parts.length > 1 ? ` (${breakdown(m)})` : m.parts.length ? ` · ${pairName(m.parts[0].pair)}` : '');
+    chart.classList.add('has-active');
     groups.forEach((g, j) => g.classList.toggle('is-active', j === i));
   };
 
@@ -273,8 +282,22 @@ function monthlyCard(runs) {
     const x = left + i * slot + (slot - colW) / 2;
     const isCurrent = i === months.length - 1;
     const group = svg('g', { class: `chart-col${isCurrent ? ' is-current' : ''}` });
+    // Stacked segments, bottom to top; the top one gets the rounded cap.
+    let below = 0;
+    m.parts.forEach((part, k) => {
+      const v0 = below;
+      below += fromKm(part.km);
+      const yTop = y(below);
+      const yBottom = y(v0) - (k > 0 ? SEGMENT_GAP : 0);
+      if (yBottom - yTop < 0.5) return; // too thin to draw; still in the readout and table
+      const isTop = k === m.parts.length - 1;
+      group.append(svg('path', {
+        class: 'chart-seg',
+        'data-color': part.pair.color ?? null,
+        d: isTop ? columnPath(x, yTop, colW, yBottom) : `M${x} ${yBottom}V${yTop}H${x + colW}V${yBottom}Z`,
+      }));
+    });
     group.append(
-      svg('path', { d: columnPath(x, y(m.value), colW, baseline), class: 'chart-bar' }),
       svg('text', { x: x + colW / 2, y: H - 7, class: 'chart-label', 'text-anchor': 'middle' },
         m.date.toLocaleDateString('en-US', { month: 'narrow' })),
       // Hit target: the whole slot, larger than the column.
@@ -298,15 +321,22 @@ function monthlyCard(runs) {
   const table = h('table', { class: 'visually-hidden' },
     h('caption', {}, `Distance per month (${units}), last 12 months`),
     h('thead', {}, h('tr', {},
-      h('th', { scope: 'col' }, 'Month'), h('th', { scope: 'col' }, `Distance (${units})`), h('th', { scope: 'col' }, 'Runs'))),
+      h('th', { scope: 'col' }, 'Month'), h('th', { scope: 'col' }, `Distance (${units})`),
+      h('th', { scope: 'col' }, 'Runs'), h('th', { scope: 'col' }, 'Shoes'))),
     h('tbody', {}, months.map((m) => h('tr', {},
       h('th', { scope: 'row' }, longName(m.date)),
       h('td', {}, formatValue(m.km)),
       h('td', {}, String(m.count)),
+      h('td', {}, breakdown(m)),
     ))),
   );
 
-  return h('div', { class: 'card chart-card' }, readout, chart, table);
+  // Legend: the pairs that appear in these 12 months, in stacking order.
+  const used = pairs.filter((pair) => months.some((m) => m.parts.some((p) => p.pair === pair)));
+  const legend = used.length > 0 && h('ul', { class: 'cal-legend' },
+    used.map((pair) => h('li', {}, h('span', { class: 'cal-key', 'data-color': pair.color ?? null }), pairName(pair))));
+
+  return h('div', { class: 'card chart-card' }, readout, chart, legend, table);
 }
 
 // ---------- Distance per pair: horizontal bars with limit marker and projection ----------
@@ -335,42 +365,75 @@ function projection(pair, totalKm, recentKm) {
 function pairsSection(pairs, runs) {
   const today = todayISO();
   const since = addDays(today, -(PACE_DAYS - 1)); // the last 28 days, today included
-  const rows = pairs
-    .map((pair) => {
-      const own = runs.filter((r) => r.pairId === pair.id);
-      const totalKm = pair.initialKm + own.reduce((s, r) => s + r.km, 0);
-      const recentKm = own.filter((r) => r.date >= since && r.date <= today).reduce((s, r) => s + r.km, 0);
-      return { pair, totalKm, recentKm, worn: isWorn(pair, totalKm) };
-    })
-    .sort((a, b) => b.totalKm - a.totalKm);
-  // One scale for every bar, wide enough to show each pair's limit marker too.
-  const max = Math.max(...rows.map((r) => Math.max(r.totalKm, r.pair.alertKm)), 1e-9);
-  const pct = (km) => `${Math.min(100, (km / max) * 100)}%`;
+  const rows = pairs.map((pair) => {
+    const own = runs.filter((r) => r.pairId === pair.id);
+    const recent = own.filter((r) => r.date >= since && r.date <= today);
+    const totalKm = pair.initialKm + own.reduce((s, r) => s + r.km, 0);
+    const recentKm = recent.reduce((s, r) => s + r.km, 0);
+    return { pair, totalKm, recentKm, recentRuns: recent.length, worn: isWorn(pair, totalKm) };
+  });
+
+  const body = h('div', {});
+  const views = { overall: ['Overall', () => overallBars(rows)], recent: ['Last 4 weeks', () => recentBars(rows)] };
+  const options = Object.entries(views).map(([key, [label, render]]) => {
+    const input = h('input', { type: 'radio', name: 'pair-range', value: key, checked: key === 'overall' });
+    input.addEventListener('change', () => body.replaceChildren(render()));
+    return h('label', { class: 'segment' }, input, h('span', {}, label));
+  });
+  body.replaceChildren(overallBars(rows));
 
   return h('section', { class: 'stats-section' },
     heading('target', 'Distance per pair'),
-    h('ul', { class: 'card pair-bars' },
-      rows.map(({ pair, totalKm, recentKm, worn }) =>
-        h('li', { class: `pair-bar${worn ? ' is-worn' : ''}`, 'data-color': pair.color },
-          h('a', { href: `#/pair/${pair.id}`, class: 'pair-bar-label' },
-            h('span', { class: 'pair-bar-name' }, pairName(pair)),
-            worn && h('span', { class: 'pair-bar-flag' },
-              icon('M12 4 2.5 20h19L12 4Z', 'M12 10v4.5M12 17.2v.1'), 'Time to replace'),
-          ),
-          h('div', { class: 'pair-bar-row' },
-            h('div', { class: 'pair-bar-track' },
-              // Pair colour up to the limit, orange for the distance beyond it.
-              h('div', { class: 'pair-bar-fill', style: `width: ${Math.max(1, (Math.min(totalKm, pair.alertKm) / max) * 100)}%` }),
-              worn && totalKm > pair.alertKm && h('div', {
-                class: 'pair-bar-over',
-                style: `left: ${pct(pair.alertKm)}; width: ${((totalKm - pair.alertKm) / max) * 100}%`,
-              }),
-              h('div', { class: 'pair-bar-limit', style: `left: ${pct(pair.alertKm)}`, 'aria-hidden': 'true' }),
-            ),
-            h('span', { class: 'pair-bar-value' }, formatDistance(totalKm)),
-          ),
-          h('p', { class: 'pair-bar-projection' }, projection(pair, totalKm, recentKm)),
-        )),
-    ),
+    h('fieldset', { class: 'card segmented' }, h('legend', { class: 'visually-hidden' }, 'Period'), options),
+    body,
   );
+}
+
+/** One row: name (with the wear flag), bar track, value, and a line of detail underneath. */
+function barRow({ pair, worn }, track, value, detail) {
+  return h('li', { class: `pair-bar${worn ? ' is-worn' : ''}`, 'data-color': pair.color },
+    h('a', { href: `#/pair/${pair.id}`, class: 'pair-bar-label' },
+      h('span', { class: 'pair-bar-name' }, pairName(pair)),
+      worn && h('span', { class: 'pair-bar-flag' },
+        icon('M12 4 2.5 20h19L12 4Z', 'M12 10v4.5M12 17.2v.1'), 'Time to replace'),
+    ),
+    h('div', { class: 'pair-bar-row' }, track, h('span', { class: 'pair-bar-value' }, value)),
+    h('p', { class: 'pair-bar-projection' }, detail),
+  );
+}
+
+/** Overall: total distance against each pair's limit (marker, orange beyond it, projection). */
+function overallBars(rows) {
+  const sorted = [...rows].sort((a, b) => b.totalKm - a.totalKm);
+  // One scale for every bar, wide enough to show each pair's limit marker too.
+  const max = Math.max(...sorted.map((r) => Math.max(r.totalKm, r.pair.alertKm)), 1e-9);
+  const pct = (km) => `${Math.min(100, (km / max) * 100)}%`;
+  return h('ul', { class: 'card pair-bars' }, sorted.map((row) => {
+    const { pair, totalKm, recentKm, worn } = row;
+    const track = h('div', { class: 'pair-bar-track' },
+      // Pair colour up to the limit, orange for the distance beyond it.
+      h('div', { class: 'pair-bar-fill', style: `width: ${Math.max(1, (Math.min(totalKm, pair.alertKm) / max) * 100)}%` }),
+      worn && totalKm > pair.alertKm && h('div', {
+        class: 'pair-bar-over',
+        style: `left: ${pct(pair.alertKm)}; width: ${((totalKm - pair.alertKm) / max) * 100}%`,
+      }),
+      h('div', { class: 'pair-bar-limit', style: `left: ${pct(pair.alertKm)}`, 'aria-hidden': 'true' }),
+    );
+    return barRow(row, track, formatDistance(totalKm), projection(pair, totalKm, recentKm));
+  }));
+}
+
+/** Last 4 weeks: distance of the last 28 days, scaled to the most used pair; unused pairs last. */
+function recentBars(rows) {
+  const sorted = [...rows].sort((a, b) => b.recentKm - a.recentKm || b.totalKm - a.totalKm);
+  const max = Math.max(...sorted.map((r) => r.recentKm), 1e-9);
+  return h('ul', { class: 'card pair-bars' }, sorted.map((row) => {
+    const { recentKm, recentRuns } = row;
+    const track = h('div', { class: 'pair-bar-track' },
+      recentKm > 0 && h('div', { class: 'pair-bar-fill', style: `width: ${Math.max(1, (recentKm / max) * 100)}%` }));
+    const detail = recentKm > 0
+      ? `${plural(recentRuns, 'run')} · ~${formatDistance(recentKm / 4)}/week`
+      : 'Not used in the last 4 weeks';
+    return barRow(row, track, formatDistance(recentKm), detail);
+  }));
 }
