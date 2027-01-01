@@ -208,6 +208,44 @@ img { display: block; max-width: 100%; }
 .pair-distance { font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.1; font-weight: 750; white-space: nowrap; }
 .pair-distance small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 
+/* ---------- Stats ---------- */
+.stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
+.stat-tile { padding: 12px 10px; }
+.stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.stat-value { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-top: 4px; white-space: nowrap; }
+.stat-value small { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.stat-meta { font-size: 0.8rem; color: var(--muted); }
+.stats-section { display: grid; gap: 10px; margin-bottom: 28px; }
+.stats-section h2 { font-size: 1.15rem; font-weight: 700; }
+
+.chart-card { padding: 12px 12px 6px; }
+.chart-readout { font-size: 0.85rem; color: var(--muted); min-height: 1.3em; }
+.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-grid { stroke: var(--border); stroke-width: 1; }
+.chart-baseline { stroke: var(--muted); stroke-width: 1; opacity: 0.5; }
+.chart-tick, .chart-label { fill: var(--muted); font-size: 10px; font-family: var(--font); }
+.chart-value { fill: var(--text); font-size: 11px; font-weight: 650; font-family: var(--font); }
+.chart-bar { fill: var(--accent); opacity: 0.55; }
+.chart-col.is-current .chart-bar, .chart-col.is-active .chart-bar { opacity: 1; }
+.chart-col.is-current .chart-label { fill: var(--text); font-weight: 700; }
+.chart-hit { fill: transparent; cursor: pointer; }
+
+.pair-bars { list-style: none; margin: 0; padding: 6px 14px; display: grid; }
+.pair-bar { display: grid; gap: 4px; padding: 10px 0; }
+.pair-bar + .pair-bar { border-top: 1px solid var(--border); }
+.pair-bar-label { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; color: var(--text); text-decoration: none; font-weight: 600; min-width: 0; }
+.pair-bar-name { overflow-wrap: anywhere; }
+.pair-bar-flag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--alert-text); font-weight: 650; }
+.pair-bar-flag svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pair-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.pair-bar-track { position: relative; height: 12px; }
+/* Limit marker: a grey vertical tick over the track, at this pair's alert distance. */
+.pair-bar-limit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--muted); border-radius: 1px; }
+.pair-bar-projection { font-size: 0.8rem; color: var(--muted); }
+.pair-bar-fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.pair-bar.is-worn .pair-bar-fill { background: var(--alert); }
+.pair-bar-value { font-size: 0.9rem; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* ---------- Empty state ---------- */
 .empty {
   display: grid;

@@ -41,7 +41,8 @@ Référence : `docs/PRD.md`. Avancement : `docs/AVANCEMENT.md`.
   l'affichage seulement (1 mi = 1.609344 km), 1 décimale affichée.
 - Dates stockées au format ISO `YYYY-MM-DD` ; affichées selon la langue du navigateur.
 - Identifiants générés avec `crypto.randomUUID()`.
-- Thème clair/sombre via `prefers-color-scheme`, couleurs en variables CSS :
+- Thème clair/sombre via l'attribut `<html data-theme>` (choix System/Light/Dark, `js/theme.js`),
+  couleurs en variables CSS :
   accent `#2F5D50` (`#6FAF98` en thème sombre, pour le contraste), fond clair `#F6F4EF`,
   fond sombre `#15181A`, alerte `#E8772E`.
 - Mobile d'abord ; cibles tactiles d'au moins 44 px.

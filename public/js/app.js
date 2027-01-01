@@ -6,6 +6,7 @@ import { renderPairDetail } from './views/pair-detail.js';
 import { renderPairForm } from './views/pair-form.js';
 import { renderRunForm } from './views/run-form.js';
 import { renderSettings } from './views/settings.js';
+import { renderStats } from './views/stats.js';
 
 const routes = [
   { pattern: /^#\/home$/, tab: 'home', render: (root) => renderHome(root) },
@@ -14,6 +15,7 @@ const routes = [
   { pattern: /^#\/pair\/([\w-]+)$/, tab: 'home', render: (root, [, id]) => renderPairDetail(root, id) },
   { pattern: /^#\/run\/new(?:\?pair=([\w-]+))?$/, tab: 'home', render: (root, [, pairId]) => renderRunForm(root, { pairId }) },
   { pattern: /^#\/run\/([\w-]+)\/edit$/, tab: 'home', render: (root, [, runId]) => renderRunForm(root, { runId }) },
+  { pattern: /^#\/stats$/, tab: 'stats', render: (root) => renderStats(root) },
   { pattern: /^#\/settings$/, tab: 'settings', render: (root) => renderSettings(root) },
 ];
 
