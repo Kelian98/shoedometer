@@ -1,6 +1,7 @@
 // Entry point: a tiny hash router. The part of the URL after "#" decides which view is shown.
 import { h, revokeUrls, takePhotoUrls } from './utils.js';
 import { renderHome } from './views/home.js';
+import { renderPairDetail } from './views/pair-detail.js';
 import { renderPairForm } from './views/pair-form.js';
 import { renderRunForm } from './views/run-form.js';
 import { renderSettings } from './views/settings.js';
@@ -9,7 +10,9 @@ const routes = [
   { pattern: /^#\/home$/, tab: 'home', render: (root) => renderHome(root) },
   { pattern: /^#\/pair\/new$/, tab: 'home', render: (root) => renderPairForm(root, null) },
   { pattern: /^#\/pair\/([\w-]+)\/edit$/, tab: 'home', render: (root, [, id]) => renderPairForm(root, id) },
-  { pattern: /^#\/run\/new$/, tab: 'home', render: (root) => renderRunForm(root) },
+  { pattern: /^#\/pair\/([\w-]+)$/, tab: 'home', render: (root, [, id]) => renderPairDetail(root, id) },
+  { pattern: /^#\/run\/new(?:\?pair=([\w-]+))?$/, tab: 'home', render: (root, [, pairId]) => renderRunForm(root, { pairId }) },
+  { pattern: /^#\/run\/([\w-]+)\/edit$/, tab: 'home', render: (root, [, runId]) => renderRunForm(root, { runId }) },
   { pattern: /^#\/settings$/, tab: 'settings', render: (root) => renderSettings(root) },
 ];
 

@@ -148,7 +148,7 @@ export async function renderPairForm(root, id) {
     formError,
     h('div', { class: 'form-actions' },
       saveBtn,
-      h('a', { class: 'btn btn-secondary btn-block', href: '#/home' }, 'Cancel'),
+      h('a', { class: 'btn btn-secondary btn-block', href: existing ? `#/pair/${existing.id}` : '#/home' }, 'Cancel'),
     ),
   );
 
@@ -171,7 +171,8 @@ export async function renderPairForm(root, id) {
     saveBtn.disabled = true;
     try {
       await savePair(pair);
-      location.hash = '#/home';
+      // replace(): the back button then skips the form we just submitted.
+      location.replace(existing ? `#/pair/${pair.id}` : '#/home');
     } catch (error) {
       console.error(error);
       formError.textContent = "Couldn't save this pair. Check that your browser allows site storage, then try again.";
@@ -179,8 +180,9 @@ export async function renderPairForm(root, id) {
     }
   });
 
+  const backHref = existing ? `#/pair/${existing.id}` : '#/home';
   root.append(
-    h('a', { class: 'back-link', href: '#/home' }, '‹ Back'),
+    h('a', { class: 'back-link', href: backHref }, '‹ Back'),
     h('header', { class: 'page-header' },
       h('h1', {}, existing ? 'Edit pair' : 'New pair'),
     ),
@@ -195,7 +197,7 @@ export async function renderPairForm(root, id) {
       deleteBtn.disabled = true;
       try {
         await deletePair(existing.id);
-        location.hash = '#/home';
+        location.replace('#/home');
       } catch (error) {
         console.error(error);
         formError.textContent = "Couldn't delete this pair. Please try again.";

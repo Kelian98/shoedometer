@@ -69,6 +69,25 @@ export function addRun(run) {
   return transaction('runs', 'readwrite', ({ runs }) => runs.add(run));
 }
 
+export function getRun(id) {
+  return transaction('runs', 'readonly', ({ runs }) => runs.get(id));
+}
+
+/** Update an existing run (same id). */
+export function saveRun(run) {
+  return transaction('runs', 'readwrite', ({ runs }) => runs.put(run));
+}
+
+export function deleteRun(id) {
+  return transaction('runs', 'readwrite', ({ runs }) => runs.delete(id));
+}
+
+/** A pair's runs, most recent first (by run date, then by entry time). */
+export async function getRunsForPair(pairId) {
+  const list = await transaction('runs', 'readonly', ({ runs }) => runs.index('pairId').getAll(pairId));
+  return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+}
+
 function getAllRuns() {
   return transaction('runs', 'readonly', ({ runs }) => runs.getAll());
 }

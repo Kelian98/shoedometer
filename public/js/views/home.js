@@ -38,22 +38,18 @@ export async function renderHome(root) {
   );
 }
 
-/** A pair's card: photo, name, total distance and progress towards its alert threshold. */
-function pairCard(pair, totalKm) {
-  const worn = totalKm >= pair.alertKm;
+/** True once a pair has reached its alert threshold. */
+export const isWorn = (pair, totalKm) => totalKm >= pair.alertKm;
+
+/** Distance figures, progress bar and status line for a pair (shared by card and detail page). */
+export function wearSummary(pair, totalKm) {
+  const worn = isWorn(pair, totalKm);
   const percent = Math.min(100, Math.round((totalKm / pair.alertKm) * 100));
   const status = worn
     ? `Time to replace${totalKm > pair.alertKm ? ` · ${formatKm(totalKm - pair.alertKm)} km over` : ''}`
     : `${formatKm(pair.alertKm - totalKm)} km left`;
 
-  return h('a', { class: `pair-card${worn ? ' is-worn' : ''}`, href: `#/pair/${pair.id}/edit` },
-    h('div', { class: 'pair-card-head' },
-      thumbnail(pair),
-      h('div', { class: 'pair-info' },
-        h('p', { class: 'pair-name' }, pairName(pair)),
-        h('p', { class: 'pair-meta' }, `Since ${formatDate(pair.purchaseDate)}`),
-      ),
-    ),
+  return [
     h('div', { class: 'pair-card-figures' },
       h('p', { class: 'pair-distance' }, formatKm(totalKm), ' ', h('small', {}, 'km')),
       h('p', { class: 'pair-meta' }, `of ${formatKm(pair.alertKm)} km`),
@@ -63,6 +59,20 @@ function pairCard(pair, totalKm) {
       'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percent,
     }, h('div', { class: 'progress-fill', style: `width: ${percent}%` })),
     h('p', { class: 'pair-status' }, worn && icon('M12 4 2.5 20h19L12 4Z', 'M12 10v4.5M12 17.2v.1'), status),
+  ];
+}
+
+/** A pair's card on Home: photo, name and wear summary; opens the pair's page. */
+function pairCard(pair, totalKm) {
+  return h('a', { class: `pair-card${isWorn(pair, totalKm) ? ' is-worn' : ''}`, href: `#/pair/${pair.id}` },
+    h('div', { class: 'pair-card-head' },
+      thumbnail(pair),
+      h('div', { class: 'pair-info' },
+        h('p', { class: 'pair-name' }, pairName(pair)),
+        h('p', { class: 'pair-meta' }, `Since ${formatDate(pair.purchaseDate)}`),
+      ),
+    ),
+    ...wearSummary(pair, totalKm),
   );
 }
 

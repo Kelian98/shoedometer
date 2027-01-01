@@ -1,16 +1,34 @@
-import { addRun, getLastUsedPairId, getPairs } from '../db.js';
-import { h, todayISO } from '../utils.js';
+import { addRun, deleteRun, getLastUsedPairId, getPairs, getRun, saveRun } from '../db.js';
+import { formatDate, formatKm, h, todayISO } from '../utils.js';
 import { pairName } from './home.js';
 
 const MAX_RUN_KM = 1000;
 
-export async function renderRunForm(root) {
-  const [pairs, lastPairId] = await Promise.all([getPairs(), getLastUsedPairId()]);
+/**
+ * Log a new run, or edit an existing one.
+ * @param {{ runId?: string, pairId?: string }} options
+ *   runId: edit that run; pairId: pre-select that pair for a new run (and come back to its page).
+ */
+export async function renderRunForm(root, { runId = null, pairId = null } = {}) {
+  const [pairs, lastPairId, existing] = await Promise.all([
+    getPairs(),
+    getLastUsedPairId(),
+    runId ? getRun(runId) : null,
+  ]);
+
+  // Where to go back to: the pair's page when we came from it, otherwise Home.
+  const returnPairId = existing?.pairId ?? (pairs.some((p) => p.id === pairId) ? pairId : null);
+  const backHref = returnPairId ? `#/pair/${returnPairId}` : '#/home';
 
   root.append(
-    h('a', { class: 'back-link', href: '#/home' }, '‹ Back'),
-    h('header', { class: 'page-header' }, h('h1', {}, 'Log a run')),
+    h('a', { class: 'back-link', href: backHref }, '‹ Back'),
+    h('header', { class: 'page-header' }, h('h1', {}, existing ? 'Edit run' : 'Log a run')),
   );
+
+  if (runId && !existing) {
+    root.append(h('p', { class: 'notice' }, 'This run no longer exists.'));
+    return;
+  }
 
   if (pairs.length === 0) {
     root.append(
@@ -23,7 +41,9 @@ export async function renderRunForm(root) {
     return;
   }
 
-  const selectedId = pairs.some((p) => p.id === lastPairId) ? lastPairId : pairs[pairs.length - 1].id;
+  const has = (id) => pairs.some((p) => p.id === id);
+  const selectedId = existing?.pairId
+    ?? (has(pairId) ? pairId : has(lastPairId) ? lastPairId : pairs[pairs.length - 1].id);
 
   const pairSelect = h('select', { id: 'pairId', name: 'pairId', required: true },
     pairs.map((pair) => h('option', { value: pair.id, selected: pair.id === selectedId }, pairName(pair))),
@@ -31,15 +51,17 @@ export async function renderRunForm(root) {
   const kmInput = h('input', {
     type: 'number', id: 'km', name: 'km', inputmode: 'decimal', min: 0.1, step: 0.01,
     required: true, placeholder: 'e.g. 10.5', 'aria-describedby': 'km-error',
+    value: existing?.km ?? '',
   });
   const dateInput = h('input', {
-    type: 'date', id: 'date', name: 'date', required: true, max: todayISO(), value: todayISO(),
-    'aria-describedby': 'date-error',
+    type: 'date', id: 'date', name: 'date', required: true, max: todayISO(),
+    value: existing?.date ?? todayISO(), 'aria-describedby': 'date-error',
   });
   const kmError = h('p', { class: 'field-error', id: 'km-error', 'aria-live': 'polite' });
   const dateError = h('p', { class: 'field-error', id: 'date-error', 'aria-live': 'polite' });
   const formError = h('p', { class: 'form-error', role: 'alert' });
-  const saveBtn = h('button', { type: 'submit', class: 'btn btn-primary btn-block' }, 'Save run');
+  const saveBtn = h('button', { type: 'submit', class: 'btn btn-primary btn-block' },
+    existing ? 'Save changes' : 'Save run');
 
   function setError(input, errorEl, message) {
     errorEl.textContent = message;
@@ -74,7 +96,7 @@ export async function renderRunForm(root) {
     formError,
     h('div', { class: 'form-actions' },
       saveBtn,
-      h('a', { class: 'btn btn-secondary btn-block', href: '#/home' }, 'Cancel'),
+      h('a', { class: 'btn btn-secondary btn-block', href: backHref }, 'Cancel'),
     ),
   );
 
@@ -84,16 +106,19 @@ export async function renderRunForm(root) {
     const km = validate();
     if (km === null) return;
 
+    const run = {
+      id: existing?.id ?? crypto.randomUUID(),
+      pairId: pairSelect.value,
+      date: dateInput.value,
+      km: Math.round(km * 100) / 100,
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+    };
+
     saveBtn.disabled = true;
     try {
-      await addRun({
-        id: crypto.randomUUID(),
-        pairId: pairSelect.value,
-        date: dateInput.value,
-        km: Math.round(km * 100) / 100,
-        createdAt: new Date().toISOString(),
-      });
-      location.hash = '#/home';
+      await (existing ? saveRun(run) : addRun(run));
+      // replace(): the back button then skips the form we just submitted.
+      location.replace(returnPairId ? `#/pair/${run.pairId}` : '#/home');
     } catch (error) {
       console.error(error);
       formError.textContent = "Couldn't save this run. Please try again.";
@@ -102,4 +127,22 @@ export async function renderRunForm(root) {
   });
 
   root.append(form);
+
+  if (existing) {
+    const deleteBtn = h('button', { type: 'button', class: 'btn btn-danger btn-block' }, 'Delete this run');
+    deleteBtn.addEventListener('click', async () => {
+      const ok = confirm(`Delete the ${formatKm(existing.km)} km run of ${formatDate(existing.date)}?`);
+      if (!ok) return;
+      deleteBtn.disabled = true;
+      try {
+        await deleteRun(existing.id);
+        location.replace(backHref);
+      } catch (error) {
+        console.error(error);
+        formError.textContent = "Couldn't delete this run. Please try again.";
+        deleteBtn.disabled = false;
+      }
+    });
+    root.append(h('div', { class: 'danger-zone' }, deleteBtn));
+  }
 }
