@@ -1,5 +1,6 @@
 import { getPair, getRunsForPair, savePair } from '../db.js';
 import { resizeImage } from '../image.js';
+import { pairMeta } from '../shoe-types.js';
 import { formatDistance } from '../units.js';
 import { formatDate, h, icon } from '../utils.js';
 import { isWorn, pairName, thumbnail, wearSummary } from './home.js';
@@ -74,7 +75,7 @@ export async function renderPairDetail(root, id) {
     h('section', { class: `pair-card detail-summary${isWorn(pair, totalKm) ? ' is-worn' : ''}` },
       h('div', {},
         h('h1', { class: 'detail-title' }, pairName(pair)),
-        h('p', { class: 'pair-meta' }, `Since ${formatDate(pair.purchaseDate)}`),
+        pairMeta(pair, `Since ${formatDate(pair.purchaseDate)}`),
       ),
       ...wearSummary(pair, totalKm),
     ),

@@ -1,4 +1,5 @@
 import { getPairs, getRunTotals } from '../db.js';
+import { pairMeta } from '../shoe-types.js';
 import { formatDistance, formatValue, getUnits } from '../units.js';
 import { formatDate, h, icon, photoUrl, shoeIcon } from '../utils.js';
 
@@ -70,7 +71,7 @@ function pairCard(pair, totalKm) {
       thumbnail(pair),
       h('div', { class: 'pair-info' },
         h('p', { class: 'pair-name' }, pairName(pair)),
-        h('p', { class: 'pair-meta' }, `Since ${formatDate(pair.purchaseDate)}`),
+        pairMeta(pair, `Since ${formatDate(pair.purchaseDate)}`),
       ),
     ),
     ...wearSummary(pair, totalKm),

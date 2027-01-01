@@ -175,6 +175,37 @@ img { display: block; max-width: 100%; }
 .pair-info { min-width: 0; flex: 1; }
 .pair-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pair-meta { font-size: 0.875rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+
+/* Shoe type colours. Orange is left out on purpose: it stays reserved for the wear alert.
+   Text mixes the colour with the theme's text colour, so it is darker in light mode and
+   lighter in dark mode, keeping enough contrast in both. */
+.badge[data-type] {
+  border-color: color-mix(in srgb, var(--type) 45%, transparent);
+  background: color-mix(in srgb, var(--type) 14%, transparent);
+  color: color-mix(in srgb, var(--type) 70%, var(--text));
+}
+.badge[data-type="road"]     { --type: #3F6FB0; } /* blue: asphalt, city */
+.badge[data-type="trail"]    { --type: #5E8C3A; } /* moss green: forest */
+.badge[data-type="track"]    { --type: #8E55A3; } /* purple: stadium */
+.badge[data-type="long-run"] { --type: #1F8A8A; } /* teal: endurance */
+.badge[data-type="race"]     { --type: #C2334A; } /* crimson: speed */
+.badge[data-type="other"]    { --type: #7A746B; } /* warm grey */
+@media (prefers-color-scheme: dark) {
+  .badge[data-type] { color: color-mix(in srgb, var(--type) 50%, var(--text)); }
+}
 .pair-distance { font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.1; font-weight: 750; white-space: nowrap; }
 .pair-distance small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 

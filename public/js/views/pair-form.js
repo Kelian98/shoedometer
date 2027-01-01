@@ -1,6 +1,7 @@
 import { deletePair, getPair, savePair } from '../db.js';
 import { resizeImage } from '../image.js';
 import { fromKm, getUnits, roundTo, toKm } from '../units.js';
+import { SHOE_TYPES, isShoeType } from '../shoe-types.js';
 import { h, todayISO } from '../utils.js';
 import { pairName, thumbnail } from './home.js';
 
@@ -43,6 +44,12 @@ export async function renderPairForm(root, id) {
     h('input', { type: 'text', required: true, maxlength: 40, autocomplete: 'off', placeholder: 'e.g. Hoka', value: existing?.brand ?? '' }));
   const model = field('model', 'Model',
     h('input', { type: 'text', required: true, maxlength: 60, autocomplete: 'off', placeholder: 'e.g. Speedgoat 6', value: existing?.model ?? '' }));
+  const type = field('type', 'Type (optional)',
+    h('select', {},
+      h('option', { value: '' }, '—'),
+      Object.entries(SHOE_TYPES).map(([value, label]) =>
+        h('option', { value, selected: existing?.type === value }, label)),
+    ));
   const purchaseDate = field('purchaseDate', 'Date acquired',
     h('input', { type: 'date', required: true, max: todayISO(), value: existing?.purchaseDate ?? todayISO() }));
   const units = getUnits();
@@ -146,6 +153,7 @@ export async function renderPairForm(root, id) {
   const form = h('form', { class: 'form', novalidate: true },
     brand.el,
     model.el,
+    type.el,
     photoField,
     purchaseDate.el,
     h('div', { class: 'row' }, initialKm.el, alertKm.el),
@@ -165,6 +173,7 @@ export async function renderPairForm(root, id) {
       id: existing?.id ?? crypto.randomUUID(),
       brand: brand.input.value.trim(),
       model: model.input.value.trim(),
+      type: isShoeType(type.input.value) ? type.input.value : null,
       photo,
       purchaseDate: purchaseDate.input.value,
       // Unchanged fields keep their stored value, so km → mi → km rounding never drifts.

@@ -1,6 +1,7 @@
 // Backup file: a JSON document with every pair, run and setting. Photos are embedded as
 // base64 "data URLs" (text), since JSON cannot hold binary data.
 import { exportAll, replaceAll } from './db.js';
+import { isShoeType } from './shoe-types.js';
 import { getUnits, setUnits } from './units.js';
 import { todayISO } from './utils.js';
 
@@ -81,6 +82,7 @@ export async function readBackup(file) {
   const pairs = [];
   for (const p of data.pairs) {
     const valid = isText(p?.id) && !pairIds.has(p.id) && isText(p.brand) && isText(p.model)
+      && (p.type === null || p.type === undefined || isShoeType(p.type))
       && isDate(p.purchaseDate) && isNumber(p.initialKm) && p.initialKm >= 0
       && isNumber(p.alertKm) && p.alertKm > 0 && isText(p.createdAt)
       && (p.photo === null || p.photo === undefined
@@ -91,6 +93,7 @@ export async function readBackup(file) {
       id: p.id,
       brand: p.brand.trim(),
       model: p.model.trim(),
+      type: p.type ?? null,
       photo: p.photo ? await dataUrlToBlob(p.photo) : null,
       purchaseDate: p.purchaseDate,
       initialKm: p.initialKm,
