@@ -1,0 +1,6 @@
+First Android release.
+
+- Track the mileage of each pair of running shoes, with a limit and an alert
+- Stats: calendar, 12-month graph, distance per pair and projected retirement date
+- Backup and restore to a file
+- Works fully offline, with no Internet permission
