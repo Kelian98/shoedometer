@@ -33,19 +33,36 @@ export async function renderHome(root) {
 
   root.append(
     h('ul', { class: 'pair-list' },
-      pairs.map((pair) =>
-        h('li', {},
-          h('a', { class: 'pair-item', href: `#/pair/${pair.id}/edit` },
-            thumbnail(pair),
-            h('div', { class: 'pair-info' },
-              h('p', { class: 'pair-name' }, pairName(pair)),
-              h('p', { class: 'pair-meta' }, `Since ${formatDate(pair.purchaseDate)}`),
-            ),
-            h('p', { class: 'pair-distance' }, formatKm(pair.initialKm + (totals[pair.id] ?? 0)), ' ', h('small', {}, 'km')),
-          ),
-        ),
+      pairs.map((pair) => h('li', {}, pairCard(pair, pair.initialKm + (totals[pair.id] ?? 0)))),
+    ),
+  );
+}
+
+/** A pair's card: photo, name, total distance and progress towards its alert threshold. */
+function pairCard(pair, totalKm) {
+  const worn = totalKm >= pair.alertKm;
+  const percent = Math.min(100, Math.round((totalKm / pair.alertKm) * 100));
+  const status = worn
+    ? `Time to replace${totalKm > pair.alertKm ? ` · ${formatKm(totalKm - pair.alertKm)} km over` : ''}`
+    : `${formatKm(pair.alertKm - totalKm)} km left`;
+
+  return h('a', { class: `pair-card${worn ? ' is-worn' : ''}`, href: `#/pair/${pair.id}/edit` },
+    h('div', { class: 'pair-card-head' },
+      thumbnail(pair),
+      h('div', { class: 'pair-info' },
+        h('p', { class: 'pair-name' }, pairName(pair)),
+        h('p', { class: 'pair-meta' }, `Since ${formatDate(pair.purchaseDate)}`),
       ),
     ),
+    h('div', { class: 'pair-card-figures' },
+      h('p', { class: 'pair-distance' }, formatKm(totalKm), ' ', h('small', {}, 'km')),
+      h('p', { class: 'pair-meta' }, `of ${formatKm(pair.alertKm)} km`),
+    ),
+    h('div', {
+      class: 'progress', role: 'progressbar', 'aria-label': `${pairName(pair)} wear`,
+      'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percent,
+    }, h('div', { class: 'progress-fill', style: `width: ${percent}%` })),
+    h('p', { class: 'pair-status' }, worn && icon('M12 4 2.5 20h19L12 4Z', 'M12 10v4.5M12 17.2v.1'), status),
   );
 }
 

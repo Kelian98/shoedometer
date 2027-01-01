@@ -3,6 +3,7 @@
   --accent: #2F5D50;
   --accent-contrast: #FFFFFF;
   --alert: #E8772E;
+  --alert-text: #B4531A;
   --danger: #B3261E;
   --bg: #F6F4EF;
   --surface: #FFFFFF;
@@ -20,6 +21,7 @@
     --accent: #6FAF98;
     --accent-contrast: #0E1412;
     --danger: #F2B8B5;
+    --alert-text: #F4A56E;
     --bg: #15181A;
     --surface: #1F2326;
     --text: #ECEAE5;
@@ -108,11 +110,11 @@ img { display: block; max-width: 100%; }
 /* ---------- Pair list (home) ---------- */
 .pair-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
-.pair-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
+.pair-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -121,7 +123,40 @@ img { display: block; max-width: 100%; }
   text-decoration: none;
 }
 
-.pair-item:active { transform: scale(0.99); }
+.pair-card:active { transform: scale(0.99); }
+
+.pair-card-head { display: flex; align-items: center; gap: 14px; }
+.pair-card .thumb { width: 72px; height: 72px; }
+
+.pair-card-figures { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+  overflow: hidden;
+}
+
+.progress-fill { height: 100%; border-radius: inherit; background: var(--accent); }
+
+.pair-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.pair-status svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Threshold reached: orange card, bar and message. */
+.pair-card.is-worn {
+  border-color: var(--alert);
+  background: color-mix(in srgb, var(--alert) 9%, var(--surface));
+}
+.pair-card.is-worn .progress-fill { background: var(--alert); }
+.pair-card.is-worn .pair-status { color: var(--alert-text); font-weight: 650; }
 
 .thumb {
   flex: none;
@@ -140,7 +175,7 @@ img { display: block; max-width: 100%; }
 .pair-info { min-width: 0; flex: 1; }
 .pair-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pair-meta { font-size: 0.875rem; color: var(--muted); }
-.pair-distance { font-size: 1.25rem; font-weight: 750; white-space: nowrap; }
+.pair-distance { font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1.1; font-weight: 750; white-space: nowrap; }
 .pair-distance small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 
 /* ---------- Empty state ---------- */
@@ -175,7 +210,7 @@ input[type="text"], input[type="number"], input[type="date"], select {
   font: inherit;
 }
 
-input:focus-visible, .btn:focus-visible, .pair-item:focus-visible, .tab:focus-visible {
+input:focus-visible, .btn:focus-visible, .pair-card:focus-visible, .tab:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
