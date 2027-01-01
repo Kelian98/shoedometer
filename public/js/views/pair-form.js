@@ -1,10 +1,11 @@
 import { deletePair, getPair, savePair } from '../db.js';
 import { resizeImage } from '../image.js';
+import { fromKm, getUnits, roundTo, toKm } from '../units.js';
 import { h, todayISO } from '../utils.js';
 import { pairName, thumbnail } from './home.js';
 
-const DEFAULT_ALERT_KM = 700;
-const MAX_KM = 100000;
+const DEFAULT_ALERT = { km: 700, mi: 435 };
+const MAX_DISTANCE = 100000;
 
 /** Render the add form (id = null) or the edit form for an existing pair. */
 export async function renderPairForm(root, id) {
@@ -44,12 +45,15 @@ export async function renderPairForm(root, id) {
     h('input', { type: 'text', required: true, maxlength: 60, autocomplete: 'off', placeholder: 'e.g. Speedgoat 6', value: existing?.model ?? '' }));
   const purchaseDate = field('purchaseDate', 'Date acquired',
     h('input', { type: 'date', required: true, max: todayISO(), value: existing?.purchaseDate ?? todayISO() }));
+  const units = getUnits();
+  const initialValue = existing ? String(roundTo(fromKm(existing.initialKm), 1)) : '0';
+  const alertValue = existing ? String(Math.round(fromKm(existing.alertKm))) : String(DEFAULT_ALERT[units]);
   const initialKm = field('initialKm', 'Distance already run',
-    h('input', { type: 'number', inputmode: 'decimal', min: 0, step: 0.1, value: existing?.initialKm ?? 0 }),
-    'In km. Leave 0 for a new pair.');
+    h('input', { type: 'number', inputmode: 'decimal', min: 0, step: 0.1, value: initialValue }),
+    `In ${units}. Leave 0 for a new pair.`);
   const alertKm = field('alertKm', 'Alert threshold',
-    h('input', { type: 'number', inputmode: 'numeric', min: 1, step: 1, value: existing?.alertKm ?? DEFAULT_ALERT_KM }),
-    'In km. Most running shoes last 500–800 km.');
+    h('input', { type: 'number', inputmode: 'numeric', min: 1, step: 1, value: alertValue }),
+    units === 'mi' ? 'In mi. Most running shoes last 300–500 mi.' : 'In km. Most running shoes last 500–800 km.');
 
   // ---------- Photo ----------
   const photoInput = h('input', { type: 'file', accept: 'image/*', id: 'photo', class: 'visually-hidden' });
@@ -122,11 +126,11 @@ export async function renderPairForm(root, id) {
             : ''),
       setError(initialKm,
         !Number.isFinite(initial) || initial < 0 ? 'Enter a distance of 0 or more.'
-          : initial > MAX_KM ? 'That distance looks too large.'
+          : initial > MAX_DISTANCE ? 'That distance looks too large.'
             : ''),
       setError(alertKm,
         !Number.isFinite(alert) || alert <= 0 ? 'Enter a threshold greater than 0.'
-          : alert > MAX_KM ? 'That threshold looks too large.'
+          : alert > MAX_DISTANCE ? 'That threshold looks too large.'
             : ''),
     ];
     const firstInvalid = [brand, model, purchaseDate, initialKm, alertKm][results.indexOf(false)];
@@ -163,8 +167,11 @@ export async function renderPairForm(root, id) {
       model: model.input.value.trim(),
       photo,
       purchaseDate: purchaseDate.input.value,
-      initialKm: Math.round(readNumber(initialKm) * 10) / 10,
-      alertKm: Math.round(readNumber(alertKm)),
+      // Unchanged fields keep their stored value, so km → mi → km rounding never drifts.
+      initialKm: existing && initialKm.input.value.trim() === initialValue
+        ? existing.initialKm : toKm(readNumber(initialKm)),
+      alertKm: existing && alertKm.input.value.trim() === alertValue
+        ? existing.alertKm : toKm(readNumber(alertKm)),
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
 

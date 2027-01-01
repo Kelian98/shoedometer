@@ -1,5 +1,6 @@
 import { getPairs, getRunTotals } from '../db.js';
-import { formatDate, formatKm, h, icon, photoUrl, shoeIcon } from '../utils.js';
+import { formatDistance, formatValue, getUnits } from '../units.js';
+import { formatDate, h, icon, photoUrl, shoeIcon } from '../utils.js';
 
 export function pairName(pair) {
   return `${pair.brand} ${pair.model}`;
@@ -46,13 +47,13 @@ export function wearSummary(pair, totalKm) {
   const worn = isWorn(pair, totalKm);
   const percent = Math.min(100, Math.round((totalKm / pair.alertKm) * 100));
   const status = worn
-    ? `Time to replace${totalKm > pair.alertKm ? ` · ${formatKm(totalKm - pair.alertKm)} km over` : ''}`
-    : `${formatKm(pair.alertKm - totalKm)} km left`;
+    ? `Time to replace${totalKm > pair.alertKm ? ` · ${formatDistance(totalKm - pair.alertKm)} over` : ''}`
+    : `${formatDistance(pair.alertKm - totalKm)} left`;
 
   return [
     h('div', { class: 'pair-card-figures' },
-      h('p', { class: 'pair-distance' }, formatKm(totalKm), ' ', h('small', {}, 'km')),
-      h('p', { class: 'pair-meta' }, `of ${formatKm(pair.alertKm)} km`),
+      h('p', { class: 'pair-distance' }, formatValue(totalKm), ' ', h('small', {}, getUnits())),
+      h('p', { class: 'pair-meta' }, `of ${formatDistance(pair.alertKm)}`),
     ),
     h('div', {
       class: 'progress', role: 'progressbar', 'aria-label': `${pairName(pair)} wear`,

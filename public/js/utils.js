@@ -74,8 +74,3 @@ export function formatDate(iso) {
     year: 'numeric', month: 'short', day: 'numeric',
   });
 }
-
-/** Kilometres with one decimal at most: 12 → "12", 12.34 → "12.3". */
-export function formatKm(km) {
-  return (Math.round(km * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
-}

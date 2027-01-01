@@ -110,6 +110,24 @@ export async function getLastUsedPairId() {
   return last?.pairId ?? null;
 }
 
+// ---------- Backup ----------
+
+/** Every pair and run, for export. */
+export async function exportAll() {
+  const [pairs, runs] = await Promise.all([getPairs(), getAllRuns()]);
+  return { pairs, runs };
+}
+
+/** Replace all data in one transaction: if anything fails, nothing changes. */
+export function replaceAll(pairList, runList) {
+  return transaction(['pairs', 'runs'], 'readwrite', ({ pairs, runs }) => {
+    pairs.clear();
+    runs.clear();
+    pairList.forEach((pair) => pairs.put(pair));
+    runList.forEach((run) => runs.put(run));
+  });
+}
+
 /** Delete a pair and all of its runs, together. */
 export function deletePair(id) {
   return transaction(['pairs', 'runs'], 'readwrite', ({ pairs, runs }) => {

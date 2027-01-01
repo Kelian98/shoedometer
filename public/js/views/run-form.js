@@ -1,5 +1,6 @@
 import { addRun, deleteRun, getLastUsedPairId, getPairs, getRun, saveRun } from '../db.js';
-import { formatDate, formatKm, h, todayISO } from '../utils.js';
+import { formatDistance, fromKm, getUnits, roundTo, toKm } from '../units.js';
+import { formatDate, h, todayISO } from '../utils.js';
 import { pairName } from './home.js';
 
 const MAX_RUN_KM = 1000;
@@ -48,10 +49,13 @@ export async function renderRunForm(root, { runId = null, pairId = null } = {}) 
   const pairSelect = h('select', { id: 'pairId', name: 'pairId', required: true },
     pairs.map((pair) => h('option', { value: pair.id, selected: pair.id === selectedId }, pairName(pair))),
   );
+  const units = getUnits();
+  const maxRun = Math.round(fromKm(MAX_RUN_KM));
+  const initialValue = existing ? String(roundTo(fromKm(existing.km), 2)) : '';
   const kmInput = h('input', {
     type: 'number', id: 'km', name: 'km', inputmode: 'decimal', min: 0.1, step: 0.01,
     required: true, placeholder: 'e.g. 10.5', 'aria-describedby': 'km-error',
-    value: existing?.km ?? '',
+    value: initialValue,
   });
   const dateInput = h('input', {
     type: 'date', id: 'date', name: 'date', required: true, max: todayISO(),
@@ -76,7 +80,7 @@ export async function renderRunForm(root, { runId = null, pairId = null } = {}) 
     const date = dateInput.value;
     const kmOk = setError(kmInput, kmError,
       !Number.isFinite(km) || km <= 0 ? 'Enter a distance greater than 0.'
-        : km > MAX_RUN_KM ? `A single run can't be more than ${MAX_RUN_KM} km.`
+        : km > maxRun ? `A single run can't be more than ${maxRun} ${units}.`
           : '');
     const dateOk = setError(dateInput, dateError,
       !date ? 'Enter the date of the run.'
@@ -90,7 +94,7 @@ export async function renderRunForm(root, { runId = null, pairId = null } = {}) 
   const form = h('form', { class: 'form', novalidate: true },
     h('div', { class: 'field' }, h('label', { for: 'pairId' }, 'Shoes'), pairSelect),
     h('div', { class: 'row' },
-      h('div', { class: 'field' }, h('label', { for: 'km' }, 'Distance (km)'), kmInput, kmError),
+      h('div', { class: 'field' }, h('label', { for: 'km' }, `Distance (${units})`), kmInput, kmError),
       h('div', { class: 'field' }, h('label', { for: 'date' }, 'Date'), dateInput, dateError),
     ),
     formError,
@@ -110,7 +114,8 @@ export async function renderRunForm(root, { runId = null, pairId = null } = {}) 
       id: existing?.id ?? crypto.randomUUID(),
       pairId: pairSelect.value,
       date: dateInput.value,
-      km: Math.round(km * 100) / 100,
+      // Unchanged field: keep the stored value, so km → mi → km rounding never drifts.
+      km: existing && kmInput.value.trim() === initialValue ? existing.km : toKm(km),
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
 
@@ -131,7 +136,7 @@ export async function renderRunForm(root, { runId = null, pairId = null } = {}) 
   if (existing) {
     const deleteBtn = h('button', { type: 'button', class: 'btn btn-danger btn-block' }, 'Delete this run');
     deleteBtn.addEventListener('click', async () => {
-      const ok = confirm(`Delete the ${formatKm(existing.km)} km run of ${formatDate(existing.date)}?`);
+      const ok = confirm(`Delete the ${formatDistance(existing.km)} run of ${formatDate(existing.date)}?`);
       if (!ok) return;
       deleteBtn.disabled = true;
       try {

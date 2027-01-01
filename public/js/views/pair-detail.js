@@ -1,6 +1,7 @@
 import { getPair, getRunsForPair, savePair } from '../db.js';
 import { resizeImage } from '../image.js';
-import { formatDate, formatKm, h, icon } from '../utils.js';
+import { formatDistance } from '../units.js';
+import { formatDate, h, icon } from '../utils.js';
 import { isWorn, pairName, thumbnail, wearSummary } from './home.js';
 
 /** A pair's page: photo, wear summary and run history. */
@@ -54,10 +55,10 @@ export async function renderPairDetail(root, id) {
           h('td', {},
             h('a', {
               class: 'row-link', href: `#/run/${run.id}/edit`,
-              'aria-label': `Edit run of ${formatDate(run.date)}, ${formatKm(run.km)} km`,
+              'aria-label': `Edit run of ${formatDate(run.date)}, ${formatDistance(run.km)}`,
             }, formatDate(run.date)),
           ),
-          h('td', { class: 'num' }, `${formatKm(run.km)} km`, h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')),
+          h('td', { class: 'num' }, formatDistance(run.km), h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')),
         ),
       )),
     );
@@ -82,7 +83,7 @@ export async function renderPairDetail(root, id) {
     h('section', { class: 'detail-history' },
       h('h2', {}, 'History'),
       history,
-      h('p', { class: 'pair-meta' }, `Starting distance: ${formatKm(pair.initialKm)} km`),
+      h('p', { class: 'pair-meta' }, `Starting distance: ${formatDistance(pair.initialKm)}`),
     ),
   );
 }
