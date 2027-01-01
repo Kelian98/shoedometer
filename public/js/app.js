@@ -1,4 +1,5 @@
 // Entry point: a tiny hash router. The part of the URL after "#" decides which view is shown.
+import { isAndroidApp } from './android.js';
 import { showPendingAlert } from './alerts.js';
 import { applyTheme } from './theme.js';
 import { h, revokeUrls, takePhotoUrls } from './utils.js';
@@ -62,7 +63,8 @@ window.addEventListener('hashchange', router);
 router();
 
 // Offline support: register the service worker (ignored by browsers that lack it).
-if ('serviceWorker' in navigator) {
+// Not in the Android app: its files are already inside the APK.
+if ('serviceWorker' in navigator && !isAndroidApp) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((error) => console.error('Service worker', error));
   });

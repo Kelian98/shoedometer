@@ -1,5 +1,6 @@
 // Wear alert: when a saved run makes a pair reach its limit, show a message in the app and,
 // if the user turned it on, a local system notification (no server: it is sent right away).
+import * as android from './android.js';
 import { getPair, getRunsForPair } from './db.js';
 import { formatDistance } from './units.js';
 import { h, icon } from './utils.js';
@@ -68,15 +69,22 @@ const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
  * or "unsupported".
  */
 export function notificationSupport() {
+  if (android.isAndroidApp) return 'ok';
   if ('Notification' in window && 'serviceWorker' in navigator) return 'ok';
   return isIOS() ? 'install' : 'unsupported';
+}
+
+/** The phone's answer for notifications: "granted", "denied" or "default" (not asked yet). */
+export function notificationPermission() {
+  if (android.isAndroidApp) return android.notificationPermission();
+  return 'Notification' in window ? Notification.permission : 'default';
 }
 
 /** True when the user turned notifications on and the phone allows them. */
 export function notificationsOn() {
   try {
     return notificationSupport() === 'ok'
-      && Notification.permission === 'granted'
+      && notificationPermission() === 'granted'
       && localStorage.getItem(NOTIFY_KEY) === 'on';
   } catch {
     return false;
@@ -92,7 +100,9 @@ export async function setNotifications(wanted) {
     localStorage.removeItem(NOTIFY_KEY);
     return 'off';
   }
-  const permission = await Notification.requestPermission();
+  const permission = android.isAndroidApp
+    ? await android.requestNotificationPermission()
+    : await Notification.requestPermission();
   if (permission !== 'granted') {
     localStorage.removeItem(NOTIFY_KEY);
     return 'denied';
@@ -104,8 +114,13 @@ export async function setNotifications(wanted) {
 async function notify(pair) {
   if (!notificationsOn()) return;
   const title = `Time to replace your ${pairName(pair)}`;
+  const body = `It just reached ${formatDistance(pair.alertKm)}, the limit you set.`;
+  if (android.isAndroidApp) {
+    android.showNotification(`wear-${pair.id}`, title, body, `#/pair/${pair.id}`);
+    return;
+  }
   const options = {
-    body: `It just reached ${formatDistance(pair.alertKm)}, the limit you set.`,
+    body,
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
     tag: `wear-${pair.id}`, // one notification per pair, replaced rather than stacked

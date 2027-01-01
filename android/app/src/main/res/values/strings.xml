@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shoedometer</string>
+    <string name="channel_wear">Wear alerts</string>
+    <string name="channel_wear_description">When a pair reaches the limit you set</string>
+    <string name="no_browser">No app can open this link.</string>
+</resources>

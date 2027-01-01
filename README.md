@@ -54,6 +54,18 @@ python3 -m http.server 8000 --directory public
 
 Then open <http://localhost:8000>.
 
+### Android app
+
+The Android app (`android/`) is a small Kotlin shell: a WebView that shows the files of `public/`,
+packaged inside the APK and served locally. It has **no Internet permission**. Building it needs
+JDK 17 or later and the Android SDK (platform 35, build-tools 34):
+
+```bash
+cd android
+echo "sdk.dir=$HOME/Android/Sdk" > local.properties
+./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Support
 
 Shoedometer is free and will stay free. If it helps you, you can support its development with a

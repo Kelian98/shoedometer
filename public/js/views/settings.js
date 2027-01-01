@@ -1,4 +1,6 @@
-import { notificationsOn, notificationSupport, setNotifications } from '../alerts.js';
+import {
+  notificationPermission, notificationsOn, notificationSupport, setNotifications,
+} from '../alerts.js';
 import { BackupError, downloadBackup, readBackup, restoreBackup } from '../backup.js';
 import { exportAll } from '../db.js';
 import { donationLinks, LICENSE_NAME, SOURCE_URL } from '../project.js';
@@ -54,7 +56,7 @@ function wearAlertsSection() {
   const blockedText = "Notifications are blocked. Allow them for Shoedometer in your phone's settings, then try again.";
   if (support === 'install') hint.textContent = 'On iPhone, add Shoedometer to your Home Screen (Share → Add to Home Screen) to get notifications.';
   else if (support === 'unsupported') hint.textContent = "This browser can't show notifications.";
-  else if (Notification.permission === 'denied') hint.textContent = blockedText;
+  else if (notificationPermission() === 'denied') hint.textContent = blockedText;
 
   toggle.addEventListener('change', async () => {
     toggle.disabled = true;
@@ -101,7 +103,7 @@ export function renderSettings(root) {
     showStatus('');
     try {
       const counts = await downloadBackup();
-      showStatus(`Backup downloaded: ${plural(counts.pairs, 'pair')}, ${plural(counts.runs, 'run')}.`);
+      if (counts) showStatus(`Backup saved: ${plural(counts.pairs, 'pair')}, ${plural(counts.runs, 'run')}.`);
     } catch (error) {
       console.error(error);
       showStatus("Couldn't create the backup. Please try again.", true);
