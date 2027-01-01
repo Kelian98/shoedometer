@@ -1,4 +1,5 @@
 // Entry point: a tiny hash router. The part of the URL after "#" decides which view is shown.
+import { showPendingAlert } from './alerts.js';
 import { applyTheme } from './theme.js';
 import { h, revokeUrls, takePhotoUrls } from './utils.js';
 import { renderHome } from './views/home.js';
@@ -48,6 +49,7 @@ async function router() {
   view.replaceChildren(fragment);
   revokeUrls(staleUrls);
   window.scrollTo(0, 0);
+  showPendingAlert().catch((error) => console.error(error));
 
   document.querySelectorAll('.tab').forEach((tab) => {
     if (tab.dataset.tab === route.tab) tab.setAttribute('aria-current', 'page');

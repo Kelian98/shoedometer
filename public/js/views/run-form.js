@@ -1,6 +1,7 @@
 import { addRun, deleteRun, getLastUsedPairId, getPairs, getRun, saveRun } from '../db.js';
 import { formatDistance, fromKm, getUnits, roundTo, toKm } from '../units.js';
 import { formatDate, h, todayISO } from '../utils.js';
+import { crossesLimit, pairTotalKm, raiseWearAlert } from '../alerts.js';
 import { pairName } from './home.js';
 
 const MAX_RUN_KM = 1000;
@@ -121,7 +122,10 @@ export async function renderRunForm(root, { runId = null, pairId = null } = {}) 
 
     saveBtn.disabled = true;
     try {
+      const pair = pairs.find((p) => p.id === run.pairId);
+      const beforeKm = await pairTotalKm(pair);
       await (existing ? saveRun(run) : addRun(run));
+      if (crossesLimit(pair, beforeKm, await pairTotalKm(pair))) raiseWearAlert(pair);
       // replace(): the back button then skips the form we just submitted.
       location.replace(returnPairId ? `#/pair/${run.pairId}` : '#/home');
     } catch (error) {

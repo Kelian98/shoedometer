@@ -11,6 +11,7 @@ const ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
+  './js/alerts.js',
   './js/app.js',
   './js/backup.js',
   './js/db.js',
@@ -72,6 +73,21 @@ async function networkFirst(request) {
     return fromCache(request); // offline
   }
 }
+
+// Tapping a wear notification opens the pair's page (in the open app if there is one).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url ?? './', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const client = windows[0];
+    if (client) {
+      await client.focus();
+      return client.navigate(url);
+    }
+    return self.clients.openWindow(url);
+  })());
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

@@ -1,3 +1,4 @@
+import { notificationsOn, notificationSupport, setNotifications } from '../alerts.js';
 import { BackupError, downloadBackup, readBackup, restoreBackup } from '../backup.js';
 import { exportAll } from '../db.js';
 import { getTheme, setTheme, THEME_NAMES } from '../theme.js';
@@ -21,6 +22,48 @@ function select(options, value) {
     const input = label.querySelector('input');
     input.checked = input.value === value;
   });
+}
+
+/** "Wear alerts": the in-app message is always on; the system notification is opt-in. */
+function wearAlertsSection() {
+  const support = notificationSupport();
+  const hint = h('p', { class: 'hint', role: 'status' });
+  const toggle = h('input', {
+    type: 'checkbox', id: 'notify', class: 'switch', role: 'switch',
+    checked: notificationsOn(), disabled: support !== 'ok',
+  });
+
+  const blockedText = "Notifications are blocked. Allow them for Shoedometer in your phone's settings, then try again.";
+  if (support === 'install') hint.textContent = 'On iPhone, add Shoedometer to your Home Screen (Share → Add to Home Screen) to get notifications.';
+  else if (support === 'unsupported') hint.textContent = "This browser can't show notifications.";
+  else if (Notification.permission === 'denied') hint.textContent = blockedText;
+
+  toggle.addEventListener('change', async () => {
+    toggle.disabled = true;
+    try {
+      const result = await setNotifications(toggle.checked);
+      toggle.checked = result === 'on';
+      hint.textContent = result === 'denied' ? blockedText : '';
+    } catch (error) {
+      console.error(error);
+      toggle.checked = false;
+      hint.textContent = "Couldn't turn notifications on. Please try again.";
+    } finally {
+      toggle.disabled = false;
+    }
+  });
+
+  return h('section', { class: 'settings-section' },
+    h('h2', {}, 'Wear alerts'),
+    h('div', { class: 'card wear-alerts' },
+      h('p', { class: 'muted' }, 'When a run makes a pair reach its limit, Shoedometer shows a message.'),
+      h('label', { class: 'switch-row', for: 'notify' },
+        h('span', {}, 'Also send a notification'),
+        toggle,
+      ),
+      hint,
+    ),
+  );
 }
 
 export function renderSettings(root) {
@@ -100,6 +143,8 @@ export function renderSettings(root) {
         unitOptions,
       ),
     ),
+
+    wearAlertsSection(),
 
     h('section', { class: 'settings-section' },
       h('h2', {}, 'Backup'),
