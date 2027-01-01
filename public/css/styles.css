@@ -588,6 +588,8 @@ select {
 
 /* ---------- Settings sections ---------- */
 .settings-section { display: grid; gap: 10px; margin-bottom: 28px; }
+.support { display: grid; gap: 10px; }
+.support-link { color: var(--accent); font-weight: 600; }
 .settings-section h2 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
 
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 0; padding: 4px; }

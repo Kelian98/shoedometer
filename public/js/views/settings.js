@@ -1,6 +1,7 @@
 import { notificationsOn, notificationSupport, setNotifications } from '../alerts.js';
 import { BackupError, downloadBackup, readBackup, restoreBackup } from '../backup.js';
 import { exportAll } from '../db.js';
+import { donationLinks, LICENSE_NAME, SOURCE_URL } from '../project.js';
 import { getTheme, setTheme, THEME_NAMES } from '../theme.js';
 import { getUnits, setUnits, UNIT_NAMES } from '../units.js';
 import { h } from '../utils.js';
@@ -22,6 +23,23 @@ function select(options, value) {
     const input = label.querySelector('input');
     input.checked = input.value === value;
   });
+}
+
+/** "Support": free software, donation links (only those configured) and the source code. */
+function supportSection() {
+  const external = (url, label, cls) => h('a', { href: url, target: '_blank', rel: 'noopener', class: cls }, label);
+  const donations = donationLinks();
+  return h('section', { class: 'settings-section' },
+    h('h2', {}, donations.length ? 'Support Shoedometer' : 'About'),
+    h('div', { class: 'card support' },
+      h('p', { class: 'muted' },
+        'Shoedometer is free and open source: no ads, no tracking, no account.',
+        donations.length > 0 && ' If it helps you keep your shoes in check, a small donation keeps it going.'),
+      donations.map(({ url, label }) => external(url, label, 'btn btn-secondary btn-block')),
+      h('p', { class: 'hint' },
+        external(SOURCE_URL, 'Source code', 'support-link'), ` · Free software under ${LICENSE_NAME}`),
+    ),
+  );
 }
 
 /** "Wear alerts": the in-app message is always on; the system notification is opt-in. */
@@ -159,5 +177,7 @@ export function renderSettings(root) {
         status,
       ),
     ),
+
+    supportSection(),
   );
 }
