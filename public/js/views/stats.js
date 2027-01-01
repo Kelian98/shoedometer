@@ -70,8 +70,122 @@ export async function renderStats(root) {
           h('p', { class: 'stat-meta' }, plural(t.count, 'run')),
         )),
     ),
-    monthlySection(runs),
+    activitySection(pairs, runs),
     pairsSection(pairs, runs),
+  );
+}
+
+// ---------- Activity: "4 weeks" calendar or "12 months" chart ----------
+
+function activitySection(pairs, runs) {
+  const title = h('h2', {});
+  const body = h('div', {});
+  const views = {
+    weeks: { label: '4 weeks', title: 'Last 4 weeks', render: () => calendarCard(pairs, runs) },
+    months: { label: '12 months', title: 'Last 12 months', render: () => monthlyCard(runs) },
+  };
+  const show = (key) => {
+    title.textContent = views[key].title;
+    body.replaceChildren(views[key].render());
+  };
+  const options = Object.entries(views).map(([key, v]) => {
+    const input = h('input', { type: 'radio', name: 'activity-range', value: key, checked: key === 'weeks' });
+    input.addEventListener('change', () => show(key));
+    return h('label', { class: 'segment' }, input, h('span', {}, v.label));
+  });
+  show('weeks');
+  return h('section', { class: 'stats-section' },
+    title,
+    h('fieldset', { class: 'card segmented' }, h('legend', { class: 'visually-hidden' }, 'Time range'), options),
+    body,
+  );
+}
+
+// ---------- Last 4 weeks: one cell per day, coloured by its main pair ----------
+// A pair without a colour is shown in neutral grey (the app green would look like "Green").
+
+const DARK_INK_LUMINANCE = 0.0095; // #15181A
+const MIN_INTENSITY = 30; // % of the pair colour on the lightest running day (keeps hues apart)
+
+/** Relative luminance of a computed CSS colour ("rgb(…)" or "color(srgb …)"). */
+function luminance(css) {
+  const n = css.match(/[\d.]+/g).map(Number);
+  const rgb = css.startsWith('color(') ? n.slice(0, 3) : n.slice(0, 3).map((v) => v / 255);
+  const lin = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+function calendarCard(pairs, runs) {
+  const today = todayISO();
+  const start = addDays(weekStartISO(), -21); // Monday, three weeks before this one
+  const byId = new Map(pairs.map((p) => [p.id, p]));
+  const weekday = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+  const days = Array.from({ length: 28 }, (_, i) => {
+    const date = addDays(start, i);
+    const perPair = new Map();
+    for (const run of runs) {
+      if (run.date === date) perPair.set(run.pairId, (perPair.get(run.pairId) ?? 0) + run.km);
+    }
+    const parts = [...perPair].map(([id, km]) => ({ pair: byId.get(id), km })).filter((p) => p.pair)
+      .sort((a, b) => b.km - a.km);
+    return { date, parts, km: parts.reduce((s, p) => s + p.km, 0), future: date > today };
+  });
+  const maxKm = Math.max(...days.map((d) => d.km), 1e-9);
+  const describe = (d) => {
+    if (d.future) return `${weekday(d.date)} · still to come`;
+    if (!d.parts.length) return `${weekday(d.date)} · rest day`;
+    return `${weekday(d.date)} · ${d.parts.map((p) => `${pairName(p.pair)} ${formatDistance(p.km)}`).join(' + ')}`;
+  };
+
+  const readout = h('p', { class: 'chart-readout', 'aria-hidden': 'true' }, 'Tap a day for details');
+  const cells = days.map((d) => {
+    const main = d.parts[0]?.pair;
+    const intensity = d.km > 0 ? Math.round(MIN_INTENSITY + (100 - MIN_INTENSITY) * (d.km / maxKm)) : 0;
+    const cell = h('button', {
+      type: 'button', tabindex: '-1', 'aria-hidden': 'true',
+      class: `cal-day${d.future ? ' is-future' : ''}${d.date === today ? ' is-today' : ''}${d.km > 0 ? ' has-run' : ''}`,
+      'data-color': main?.color ?? null,
+      style: d.km > 0 ? `--intensity: ${intensity}%` : null,
+    }, String(Number(d.date.slice(8))));
+    cell.addEventListener('click', () => {
+      readout.textContent = describe(d);
+      cells.forEach((c) => c.classList.toggle('is-active', c === cell));
+    });
+    return cell;
+  });
+
+  // Day number: white or near-black ink, whichever contrasts more with the cell's actual colour.
+  requestAnimationFrame(() => cells.forEach((cell) => {
+    if (!cell.classList.contains('has-run')) return;
+    const L = luminance(getComputedStyle(cell).backgroundColor);
+    const withWhite = 1.05 / (L + 0.05);
+    const withDark = (L + 0.05) / (DARK_INK_LUMINANCE + 0.05);
+    cell.classList.add(withWhite >= withDark ? 'ink-white' : 'ink-dark');
+  }));
+
+  // Legend: every pair that ran in these 4 weeks (colour alone never identifies a pair).
+  const used = [...new Set(days.flatMap((d) => d.parts.map((p) => p.pair)))];
+  const legend = used.length > 0 && h('ul', { class: 'cal-legend' },
+    used.map((pair) => h('li', {}, h('span', { class: 'cal-key', 'data-color': pair.color ?? null }), pairName(pair))));
+
+  const table = h('table', { class: 'visually-hidden' },
+    h('caption', {}, `Runs per day (${getUnits()}), last 4 weeks`),
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Day'), h('th', { scope: 'col' }, 'Shoes and distance'))),
+    h('tbody', {}, days.filter((d) => d.parts.length).map((d) => h('tr', {},
+      h('th', { scope: 'row' }, weekday(d.date)),
+      h('td', {}, d.parts.map((p) => `${pairName(p.pair)} ${formatDistance(p.km)}`).join(', ')),
+    ))),
+  );
+
+  return h('div', { class: 'card chart-card' },
+    readout,
+    h('div', { class: 'cal-grid', 'aria-hidden': 'true' },
+      ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l) => h('span', { class: 'cal-head' }, l)),
+      cells,
+    ),
+    legend,
+    table,
   );
 }
 
@@ -99,7 +213,7 @@ function columnPath(x, y, w, baseline) {
   return `M${x} ${baseline}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${baseline}Z`;
 }
 
-function monthlySection(runs) {
+function monthlyCard(runs) {
   const units = getUnits();
   // km is kept in km (formatValue converts); `value` is in the display unit, for the axis.
   const months = last12Months().map((m) => {
@@ -174,10 +288,7 @@ function monthlySection(runs) {
     ))),
   );
 
-  return h('section', { class: 'stats-section' },
-    h('h2', {}, 'Last 12 months'),
-    h('div', { class: 'card chart-card' }, readout, chart, table),
-  );
+  return h('div', { class: 'card chart-card' }, readout, chart, table);
 }
 
 // ---------- Distance per pair: horizontal bars with limit marker and projection ----------
